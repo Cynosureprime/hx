@@ -1028,7 +1028,7 @@ e925	SAP-PASSCODE5	\fINote [36]\fP
 e926	AS400-DES	upper(as400_des(pass, salt)) \fI(salt = userid)\fP
 e927	PS-TOKEN	sha1(fromhex(salt) . utf16le(pass)) \fI(PeopleSoft PS_TOKEN)\fP
 e928	WINPHONE	sha256(utf16le(pass) . fromhex(salt)) \fI(salt = 256-hex / 128 bytes)\fP
-e929	RACF-KDFAES	\fINote [18]\fP
+e929	RACF-KDFAES	racf_kdfaes(pass, user, fromhex(salt2), fromhex(salt)) \fINote [18]\fP
 e930	TACACS	\fINote [19]\fP
 e931	APPLE-SECURE-NOTES	pbkdf2_sha256(pass, salt, 20000, 32) \fI(Apple Secure Notes)\fP
 e932	CRAMMD5-DOVECOT	\fINote [51]\fP
@@ -1189,6 +1189,13 @@ e1062	SHA256BASE64	sha256(base64(pass))
 e1063	SHA1PASSUSERPASSUSER	sha1(pass . user . pass . user)
 e1064	MD5LMCOLONNTLMUC	md5(upper(lm(pass)) . ":" . upper(md4(utf16le(pass))))
 e1065	MD5-3xMD5UC	h=upper(md5(pass)); md5(h . h . h)
+e1066	PBKDF2-SHA512-UTF16	pbkdf2_sha512(utf16le(pass), salt, N, 64) \fI(PBKDF2-HMAC-SHA512, UTF-16LE password)\fP
+e1067	MSSQL2025	pbkdf2_sha512(utf16le(pass), salt, 100000, 64) \fI(MSSQL 2025)\fP
+e1068	TEAMSPEAK3	sha1(base64(sha1(pass)) . salt) \fI(TeamSpeak 3 channel hash)\fP
+e1069	RACFPHRASE	T{
+chained DES-ECB of the EBCDIC passphrase in 8-byte blocks, each block keyed by the previous output \fI(IBM RACF DES passphrase)\fP
+T}
+e1070	RACF-KDFAES-PHRASE	racf_kdfaes_phrase(pass, user, fromhex(salt2), fromhex(salt)) \fI(IBM RACF KDFAES passphrase)\fP
 .TE
 .SK
 .H 2 "Notes"
