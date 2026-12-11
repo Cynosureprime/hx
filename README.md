@@ -57,8 +57,11 @@ published PDF rather than building one:
   tagged with the document revision, and the release names the commit the PDF
   was built from, so a copy can be matched to its exact source.
 * <https://www.mdxfind.com/hx.pdf> -- always the current one.
+* **[E-book](https://books2read.com/u/zpDJOz)** -- *hx: Hash Expression
+  Language Specification*, revision 1.35, for Kindle, Apple Books, Kobo and
+  other stores. It is a fixed edition; the PDF above is always current.
 
-Neither is byte-reproducible by `make`, for the front-matter reason above.
+None of these is byte-reproducible by `make`, for the front-matter reason above.
 
 For a plain-text Appendix A — which is what a tool wants — `pdftotext` on the
 built PDF works, and so does reading `hx.8` directly: its table rows are
