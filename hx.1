@@ -12,7 +12,7 @@
 .ds HP 16 14 12 12 12 12 12
 .nr Ej 1
 .\" updated hx.8 04/12/2026: e1066-e1070 added; racf_kdfaes_phrase builtin; e929 de-outliered
-.PH "'hx Language'$Revision: 1.35 $'Specification'"
+.PH "'hx Language'$Revision: 1.52 $'Specification'"
 .PF "'Introduction' \\\\nP'Waffle'"
 .H 1 "Introduction"
 .P
@@ -427,15 +427,24 @@ and are read-only; they cannot appear on the left side
 of an assignment.
 .H 3 "Integer Literals"
 .P
-An integer literal is a sequence of one or more digits,
-optionally preceded by a minus sign:
+An integer literal is a sequence of one or more decimal digits, or
+.B 0x
+(or
+.BR 0X )
+followed by one or more hexadecimal digits, either optionally preceded
+by a minus sign:
 .DS
 .ft CW
 42
 1000
 \-3
+0x3042
+\-0x10
 .ft R
 .DE
+.B 0x3042
+is 12354; a hexadecimal literal is an integer like any other, and its
+string form is its decimal digits.
 .P
 Integer values are used for iteration counts in the
 .B ^
@@ -443,6 +452,46 @@ operator, loop bounds in
 .B for
 statements, and numeric arguments to functions such as
 .BR cut() .
+In string context an integer is its decimal digits, whether it is a
+literal, a
+.B for
+loop variable or a function's result:
+.B "pass . 7"
+is the password followed by
+.BR 7 ,
+and
+.B "for i = 0 to 9 { emit(pass . i) }"
+appends each digit in turn.
+For a byte of a given value, use
+.B chr()
+(Section 3.5.7).
+.P
+Where a function needs an integer argument \(em the arithmetic
+functions,
+.BR cut() ,
+.BR ucut() ,
+.BR pad() ,
+.BR rotate() ,
+.BR cap() ,
+.BR wperm() ,
+.BR chr() ,
+.BR uchr() ,
+and the iteration counts, costs, lengths and seeds of the key-derivation,
+crypt-family and non-cryptographic hash functions (Appendix B)
+\(em the argument is an integer value or a string that is a decimal
+integer in full (an optional minus sign, then digits).
+Any other argument, such as text, raw bytes or a null result, makes the
+function's result null (Section 4.3.4):
+.B "add(\(dq12\(dq, 3)"
+is 15, and
+.B "add(\(dq1x\(dq, 3)"
+and
+.B "add(fromhex(\(dq3042\(dq), 0)"
+are null.
+.B fromhex()
+gives bytes, not a number; a hexadecimal integer is written as a
+.B 0x
+literal.
 .H 3 "String Literals"
 .P
 A string literal is enclosed in double quotes or single quotes.
@@ -741,13 +790,15 @@ box;
 l l.
 \fBExpression\fP	\fBReturns\fP
 _
-\f(CWbcrypt(pass, salt, 12)\fR	60-char $2b$12$<salt22><hash31>
-\f(CWbcrypt_mcf(pass, salt, 12)\fR	same as above (alias)
-\f(CWbcrypt_b64(pass, salt, 12)\fR	31-char bcrypt-base64 hash portion
-\f(CWbcrypt_bin(pass, salt, 12)\fR	23 raw bytes of blowfish output
-\f(CWbcrypt_hex(pass, salt, 12)\fR	46-char hex of the 23 raw bytes
+\f(CWbcrypt(pass, salt, 12)\fR	60-char $2b$12$<salt22><hash31>\(dd
+\f(CWbcrypt_mcf(pass, salt, 12)\fR	same as above (alias)\(dd
+\f(CWbcrypt_b64(pass, salt, 12)\fR	31-char bcrypt-base64 hash portion\(dd
+\f(CWbcrypt_bin(pass, salt, 12)\fR	23 raw bytes of blowfish output\(dd
+\f(CWbcrypt_hex(pass, salt, 12)\fR	46-char hex of the 23 raw bytes\(dd
 .TE
 .TB "bcrypt output-role variants"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 Mixed chains work naturally.
 .ft CW
@@ -1349,6 +1400,11 @@ l l l.
 _
 hex(x)	1	Encode bytes as lowercase hex
 fromhex(x)	1	Decode hex string to bytes
+chr(n)	1	The one byte \fIn\fP, 0 to 255
+chr(n, w)	2	\fIn\fP as a \fIw\fP-byte little-endian integer
+chr(n, w, order)	3	The same, \fIorder\fP \(dqle\(dq or \(dqbe\(dq
+uchr(n)	1	The character U+\fIn\fP, in UTF-8
+uord(x)	1	The scalar value of the first character of \fIx\fP (Section 4.1)
 upper(x)	1	Convert ASCII letters to uppercase
 lower(x)	1	Convert ASCII letters to lowercase
 rev(x)	1	Reverse byte sequence
@@ -1666,6 +1722,90 @@ Decodes a hexadecimal string to raw bytes.
 The inverse of
 .BR hex() .
 Each pair of hex characters produces one byte.
+.H 3 "chr()"
+.P
+.BI chr( n )
+is the one byte whose value is
+.IR n ,
+for
+.I n
+from 0 to 255; any other
+.I n
+gives a null result.
+.BI chr( n ", " w )
+is
+.I n
+as a little-endian integer of exactly
+.I w
+bytes, for
+.I w
+of 1, 2, 4 or 8:
+.B "chr(65, 2)"
+is 41 00 and
+.B "chr(65536, 4)"
+is 00 00 01 00.
+A negative
+.IR n ,
+an
+.I n
+that does not fit in
+.I w
+bytes, or any other
+.I w
+gives a null result.
+The width is the caller's, never the value's, so a run of
+.B chr()
+calls has a length known before it runs.
+A third argument gives the byte order:
+.B \(dqle\(dq
+(the default) or
+.BR \(dqbe\(dq ,
+so
+.B "chr(0x81, 2, \(dqbe\(dq)"
+is 00 81, the form for a code-point label:
+.B "hex(chr(n, 2, \(dqbe\(dq))"
+is
+.B 0081
+for U+0081, where
+.B "hex(chr(n, 2))"
+is
+.BR 8100 .
+Any other third argument gives a null result.
+.B "chr(48)"
+is the ASCII digit
+.BR 0 ,
+.B "chr(10)"
+a newline and
+.B "chr(0)"
+a NUL byte.
+.DS
+.ft CW
+for i = 0 to 255 { emit(pass . chr(i)) }
+.ft R
+.DE
+appends every byte value in turn.
+.H 3 "uchr()"
+.P
+.BI uchr( n )
+is the character U+\fIn\fP, in UTF-8, hx's form for text (Section 4.1),
+for
+.I n
+from 0 to 1114111 (U+10FFFF); a surrogate (U+D800 to U+DFFF) or a larger
+.I n
+gives a null result.
+Any other form of the character is one
+.B convert()
+away (Section 4.3):
+.DS
+.ft CW
+uchr(12354)                                        e3 81 82, U+3042
+convert(uchr(12354), "utf8", "utf16le")            42 30
+convert(uchr(128512), "utf8", "utf16le")           3d d8 00 de
+convert(uchr(128512), "utf8", "utf32le")           00 f6 01 00
+convert(uchr(8364), "utf8", "cp1252")              80
+.ft R
+.DE
+Integers are written in decimal: 12354 is 0x3042.
 .H 3 "progress_encode()"
 .P
 The custom base64-style encoding used by Progress
@@ -1886,11 +2026,11 @@ l l l.
 \fBFunction\fP	\fBArguments\fP	\fBDescription\fP
 _
 domino5(pass)	1	Lotus Domino 5 challenge mixer
-domino6(pass)	1	Lotus Domino 6 password hash (calls lotus64_encode)
+domino6(pass, salt)	2	Lotus Domino 6 password hash (calls lotus64_encode)
 oracle7(user, pass)	2	Oracle 7 / 8 / 9 / 10 user-and-password DES chain
 sap_bcode(user, pass)	2	SAP CODVN B (BCODE) password digest
 as400_des(pass, user)	2	IBM AS/400 DES password hash
-axcrypt(pass)	1	AxCrypt key-file mixing function
+axcrypt(pass, salt, iter)	3	AxCrypt key-file mixing function
 racf_encrypt(user, pass)	2	IBM RACF DES-based password hash
 racf_kdfaes(pass, user, hdr, salt)	4	IBM RACF KDFAES (HMAC-SHA256 memory mixer)
 .TE
@@ -1958,12 +2098,14 @@ nfd_hfs(x)	1	HFS+ decomposition (Section 4.6.2)
 lm_cp\fINNN\fP(x)	1	LM hash for an OEM code page (Section 4.5.5)
 valid(x, cs)	2	x is well-formed in cs (Section 4.7.2)
 roundtrip(x, a, b)	3	x survives a to b and back (Section 4.7.2)
+encodes(x, a, b)	3	b writes something for x, or refuses (Section 4.7.2)
 charsets(group)	1	A group of charsets, for a loop (Section 4.7.1)
 .TE
 .TB "Character Encoding Functions"
 .P
 .BR valid() ,
-.B roundtrip()
+.BR roundtrip() ,
+.B encodes()
 and
 .B charsets()
 serve text programs, which try a password across many encodings
@@ -2062,7 +2204,7 @@ _
 add(a, b)	2	Integer addition
 sub(a, b)	2	Integer subtraction
 mul(a, b)	2	Integer multiplication
-mod(a, b)	2	Integer modulo (b = 0 returns 0)
+mod(a, b)	2	Integer modulo (b = 0 gives a null result)
 length(x)	1	Byte length of x
 .TE
 .TB "Arithmetic Functions"
@@ -2099,7 +2241,7 @@ When a program contains any
 calls, the automatic final-value output is suppressed.
 Without
 .BR emit() ,
-the last expression value is output as before.
+the last expression value is output.
 This rule is unambiguous: the presence of
 .B emit()
 in the compiled program determines the output mode.
@@ -2406,6 +2548,10 @@ l l l.
 Function|Arguments|Description
 _
 ulength(x)|1|Number of characters (returns integer)
+uord(x)|1|T{
+Scalar value of the first character (returns integer); empty or ill-formed \fIx\fP is null.
+\f(CW"&#" . uord(c) . ";"\fP writes a numeric character reference.
+T}
 ucut(x)|1|Identity
 ucut(x, start)|2|Characters from \fIstart\fP to the end
 ucut(x, start, len)|3|\fIlen\fP characters from \fIstart\fP
@@ -2614,6 +2760,21 @@ T}
 iso2022jp|T{
 RFC 1468: \f(CWESC ( B\fP, \f(CWESC ( J\fP, \f(CWESC $ @\fP, \f(CWESC $ B\fP; the text ends in ASCII, and any other escape is ill-formed
 T}|The same|RFC 1468
+T{
+euc_jis_2004,
+.br
+shift_jis_2004
+T}|T{
+JIS X 0213:2004, in Shift_JIS form (JIS-Roman, with \f(CW\e\fP at 0x815F, and the halfwidth katakana) and in EUC form (ASCII and the C1 controls, 0x8E with the katakana, 0x8F with plane 2); 25 codes are a letter and a combining mark, and decode to both
+T}|T{
+The same; each of those 25 pairs is written as its one code
+T}|T{
+sjis-0213-\:2004-std.txt,
+.br
+euc-jis-2004-\:std.txt
+.br
+(x0213.org)
+T}
 euc_kr|T{
 KS X 1001 only, with A2E6 \[u20AC], A2E7 \[u00AE] and A2E8 U+327E
 T}|The same|T{
@@ -2634,6 +2795,13 @@ T}
 gb18030|T{
 GB 18030-2022: every scalar value has one code
 T}|The same|GB 18030-2022
+euctw|T{
+CNS 11643 in EUC-TW: ASCII; plane 1 in two bytes, and in four (0x8E 0xA1 and two bytes) as the same characters; planes 2\(en7 and 15 in four (0x8E 0xA2\(en0xA7, 0x8E 0xAF)
+T}|T{
+The same, plane 1 in two bytes
+T}|T{
+glibc and GNU libiconv EUC-TW, where they agree
+T}
 *_web|T{
 The Encoding Standard's decoder, in \f(CWshift_jis_web\fP, \f(CWeuc_jp_web\fP, \f(CWiso2022jp_web\fP, \f(CWeuc_kr_web\fP, \f(CWbig5_web\fP, \f(CWgb18030_web\fP and \f(CWgbk_web\fP
 T}|T{
@@ -2789,9 +2957,14 @@ Unicode writes these as the
 katakana, U+FF61\(enU+FF9F, separate from the ordinary katakana
 from U+30A1.
 .B jis_x0201
-follows JIS0201.TXT and decodes 0xB1 to the halfwidth U+FF71;
-glibc's JIS_X0201 decodes it to the ordinary U+30A2 and is not
-used.
+follows JIS0201.TXT and decodes 0xB1 to the halfwidth U+FF71, as
+libiconv and Java do.
+glibc has no JIS_X0201 conversion (2.19 to 2.35); the katakana
+half of its EUC-JP and Shift_JIS decodes to the halfwidth forms as well.
+Citrus's JIS_X0201
+.RB ( jis_x0201@citrus/freebsd13.2 ,
+also macOS 14, 15 and 26) is the katakana half in seven bits: it decodes
+only 0x21\(en0x5F, 0x21 to U+FF61 and 0x41 to U+FF81.
 .P
 The IBM PC showed a picture, a
 .IR glyph ,
@@ -2908,6 +3081,34 @@ UHC, Unified Hangul Code, is Microsoft's extension of EUC-KR
 1001 lacks.
 .B euc_kr_web
 is UHC.
+.LI
+JIS X 0213 extends JIS X 0208 to 11,233 characters in two planes;
+.B shift_jis_2004
+and
+.B euc_jis_2004
+are its Shift_JIS and EUC forms.
+Unicode has no single code point for 25 of its characters, a kana or
+IPA letter with a combining mark, so each of those codes decodes to two
+code points: 0xA4F7 in
+.B euc_jis_2004
+(0x82F5 in
+.BR shift_jis_2004 )
+is U+304B (hiragana ka) followed by U+309A (combining semi-voiced sound mark).
+Encoding writes the two code points as that one code wherever they meet,
+and either alone as its own code where it has one.
+.LI
+CNS 11643, Taiwan's national standard, arranges its characters in
+planes of 94 by 94 codes.
+EUC-TW writes plane 1 in two bytes and any plane in four: 0x8E, 0xA0
+plus the plane number, and the two bytes.
+.B euctw
+reads planes 1\(en7 and 15, as glibc and GNU libiconv do: 49,575 codes
+in the four-byte planes, 30,713 of them outside the BMP, and plane 1 in
+four bytes as in two.
+GNU libiconv from 1.10 also decodes C2C2 as \[u20AC], which glibc
+refuses;
+.B euctw
+refuses it.
 .LI
 EUC, Extended Unix Code, writes its two-byte codes with bytes
 0xA1\(en0xFE, so the bytes 0x80\(en0x9F are outside them, apart from
@@ -3186,6 +3387,526 @@ c1|cp37_to_utf8(pass)|41
 .TE
 .ad
 .TB "ebcdic() and CP037"
+.H 3 "Charset Names, Producers and Editions"
+.P
+A charset name is read without regard to ASCII case, hyphen,
+underscore or space:
+.BR CP1252 ,
+.BR Cp-1252 ,
+.B cp_1252
+and
+.B cp1252
+are one name, and compile to one program.
+GNU libiconv's name for a family hx has is accepted as well
+.RB ( WINDOWS-1252 ,
+.BR SHIFT_JIS ,
+.BR GBK )
+and means hx's table of that family, its default, even where
+libiconv's own table of the name differs.
+No name is refused.
+Two names that fold alike must name one table; hx checks this
+whenever it starts (Appendix C).
+.P
+The bytes a password becomes depend on the family, on the software
+that converted it, its
+.IR producer ,
+and on the producer's
+.IR edition .
+A name may give all three:
+.DS I
+\fIfamily\fP[\fB@\fP\fIproducer\fP[\fB/\fP\fIedition\fP]]
+\fIfamily\fP\fB#\fP\fIfingerprint\fP
+.DE
+.BL
+.LI
+A family alone is hx's own table.
+For a
+.B cp\fINNN\fP
+page that is the Windows 10 table:
+.B cp1252
+and
+.B cp1252@windows/10
+are one program.
+.LI
+.IB family @ producer / edition
+is that edition's table.
+The edition is its name
+.RB ( 95 ,
+.BR 98 ,
+.BR xp ,
+.BR 7 ,
+.BR 10 ),
+an alias
+.RB ( 8
+and
+.B 8.1
+are the 7 edition;
+.B 11
+and
+.B 11iot
+are the 10 edition), or a version inside one edition's range
+.RB ( 6.2 ,
+.BR 10.0.26300 ;
+.B 10.0
+and every 10.0 build are the 10 edition, and builds before 22H2, 10.0.19045,
+are assumed to read as 22H2, which was measured).
+.B cp1252@windows/95
+is the cp1252 of Windows 95, which has no euro sign and decodes
+0x80 as U+0080.
+.LI
+.IB family @ producer
+without an edition is accepted only when every edition of the
+producer that has the family has the same table for it, and is
+otherwise a compile error listing the editions.
+It never means the latest.
+.LI
+.IB family @std
+is hx's reading of a published standard; a
+.B cp\fINNN\fP
+page is Windows' and is not
+.BR @std .
+.LI
+.IB family # hex ,
+with 8 to 64 hexadecimal digits, names a table by its fingerprint,
+SHA-256 over its canonical dump.
+A program that names an edition's table stores this form, so two
+spellings of one table are one program, one stable shared id, and
+one entry to the duplicate check; editions whose tables are equal
+are one table.
+.B "hx \-b"
+shows the form, followed by every
+.IB producer / edition
+that has the table.
+.LE
+.P
+The measured producers in this version are
+.BR windows ,
+.B libiconv
+(GNU libiconv, and Apple's build of it in macOS before 14),
+.BR glibc ,
+.BR musl ,
+.B citrus
+(FreeBSD, and macOS 14 and later),
+.BR icu ,
+.BR java ,
+.BR python ,
+.B php
+(mbstring:
+.BR mb_convert_encoding() ),
+.B oracle
+(OCI:
+.BR OCINlsCharSetConvert() ),
+.B mysql
+(the server's
+.BR CONVERT() ),
+.B postgresql
+(the server's
+.B convert_from()
+and
+.BR convert_to() ),
+.B apple
+(Core Foundation),
+.B solaris
+(Solaris 10's C library)
+and
+.BR whatwg ;
+the others
+.RB ( ibm
+and more) are reserved names, and naming one is a compile error.
+MySQL's editions follow its releases, 5.0.37 to 9.7.4, in 17 editions
+.RB ( cp1251@mysql/5.1.54 ,
+which has no euro at 0x88,
+.BR gb2312@mysql/8.0 ).
+A release before 5.0.37 cannot be measured: it raises no warning for an
+incomplete trailing character.
+PostgreSQL's editions follow its releases, 8.3.0 to 19.0, in 4 editions
+.RB ( euc_kr@postgresql/8.3.0 ,
+which has no euro sign,
+.BR gb18030@postgresql/19.0 ,
+which follows GB\~18030-2022).
+PHP's editions follow its releases, 5.2.0 to 8.6.0
+.RB ( cp1252@php/7.2.4 ,
+.BR gb18030@php/5.5.24 ).
+A PHP release before 8.1 writes nothing for input that ends inside a
+multibyte character: a lone lead byte, or a GB\~18030 four-byte code cut
+short after a first byte that begins one (81\-84 or 90\-E3); from 8.1
+such input is refused, and PHP's default call, which substitutes, writes
+.B ?
+for the incomplete character.
+The PHP editions do the same: under
+.B null
+an 8.1 edition gives null, and with no token it writes
+.BR ? .
+A producer's editions are named by release
+.RB ( cp932@libiconv/1.17 ,
+.BR cp936@glibc/2.35 ,
+.BR gb18030@java/17.0.18 ),
+and an edition measured on one platform build only is reached by name
+alone
+.RB ( cp932@citrus/macos14 ,
+.BR cp936@icu/macos14 ,
+.BR big5@whatwg/2024-09-18 ),
+as is a macOS edition, which takes each macOS release measured as an alias
+.RB ( cp1252@libiconv/macos10.7 ,
+also
+.BR macos13 ,
+is Apple's build of GNU libiconv in macOS 10.7 to 13);
+.B gb18030@java/21-gb2000
+(alias
+.BR gb2000 )
+is Java 21 and later run with the system property
+.B jdk.charset.GB18030
+set to 2000, the same JDK as the
+.B 20.0.2
+edition with one setting changed, so it has no version range of its own.
+.B gbk
+and
+.B big5
+are the D6 names of
+.B cp936
+and
+.BR cp950 ,
+but a producer's GBK and Big5 were measured as families of their own:
+.B gbk@java/17.0.18
+is Java's GBK, which is not its CP936.
+.P
+hx carries a producer edition's strict tables: what the producer does
+with no options.
+Decoding is that strict decode, an input the producer refuses being an
+ill-formed byte under the ill-formed-source tokens; encoding writes what
+the producer writes, and a character it cannot map is unmappable,
+written as the producer's own substitute where it has one for most such
+characters (musl's
+.BR * ;
+FreeBSD Citrus's
+.BR ? ,
+or U+3013, the geta mark, in its Japanese tables,
+or nothing in its Windows, DOS and EBCDIC tables;
+in the ISO-8859-2 and ISO-8859-3 tables of every Citrus edition, FreeBSD and macOS,
+four bytes for most characters the table lacks, taken from corrupt
+entries in the NetBSD mapping sources those tables are built from:
+U+0416 is bd b4 2f 34 in ISO-8859-2, and every CJK ideograph from
+U+4E00 to U+9FFF is 67 61 6c 2e, \(lqgal.\(rq),
+else
+.BR ? ,
+and null under
+.BR fail .
+A producer's lenient decode and its best fit are carried where they
+were measured.
+With no token, a producer edition does what the producer does by
+default: Java, ICU, Oracle, PHP and MySQL decode leniently, and Oracle,
+PHP and MySQL substitute when they encode; every other producer is
+strict.
+.B keep
+asks for the measured lenient decode, and
+.B bestfit
+for the measured best fit (//TRANSLIT for libiconv, glibc and Citrus,
+the fallback for ICU, lossByte 63 for Apple, the substitute for Oracle,
+PHP and MySQL).
+glibc's //TRANSLIT follows the locale; it was measured under LC_ALL=C,
+and under another locale glibc may write other substitutes.
+Either token is a compile error where nothing was measured:
+.B bestfit
+for Java, Python, musl and WHATWG;
+.B keep
+where no lenient decode was measured (musl, WHATWG, Apple, libiconv 1.7).
+.B null
+and
+.B fail
+always give the strict conversion.
+A value the producer wrote as a crash or as bytes that are not UTF-8,
+and one on which the builds of one edition disagree, is null.
+These rules hold also where a producer's table is the same as hx's own.
+Appendix C lists the producers, the editions with their versions and
+the builds they were measured on, the fingerprint of every table, and
+every measured difference between Windows editions.
+.P
+The EUC-TW four-byte codes differ most between producers.
+glibc and GNU libiconv read planes 1\(en7 and 15 (libiconv 1.7 has fewer
+characters in planes 3\(en7 and 15), Java planes 2\(en7 and 15, ICU those and
+planes 12 and 13, Citrus planes 1\(en7, Apple planes 2, 12 and 13, Oracle
+planes 2 and 14, PHP from 8.1 planes 1, 2 and 14, PostgreSQL planes 1 and 2,
+and Solaris every code of planes 1\(en7 and 12\(en16; planes 12 and 13 are
+mostly private-use characters, and in Solaris many codes are U+FFFD.
+Of the 25 JIS X 0213 pairs, GNU libiconv, Python, Java, PHP and
+PostgreSQL write each as its one code, as
+.B euc_jis_2004
+and
+.B shift_jis_2004
+do; Citrus and Solaris write each code point alone, so a kana with
+U+309A, which has no code of its own, is refused (macOS Citrus) or ends in
+the substitute (the geta mark in FreeBSD Citrus,
+.B ?
+in Solaris).
+In the 0x8F plane of EUC-JIS-2004, GNU libiconv reads the 2,436 codes of
+JIS X 0213 plane 2 and nothing else; Python, and Citrus on FreeBSD 14.0
+and on macOS 14, 15 and 26, read the 6,067 codes of JIS X 0212 as well, which plane 2 leaves free
+(Citrus, as in its EUC-JP, masks any two bytes after 0x8F into one code);
+Solaris reads plane 2 with six ideographs that differ (0x8FA5EF is U+5AFE,
+not U+5AEE) and decodes every other code of 0x8F A1\(enFE A1\(enFE to U+FFFD.
+hx carries no producer's lenient decode of EUC-TW or of PHP's
+EUC-JIS-2004, so a decode from those tables of Java, ICU, Oracle and PHP,
+which decode leniently by default, needs a token
+.RB ( \(dqnull\(dq ).
+.P
+An edition does only what was measured of it.
+A token it cannot honour is a compile error naming the token that
+would work, never a silent substitute (Section 4.3.3): Windows 95
+rejects
+.BR WC_NO_BEST_FIT_CHARS ,
+so a strict encode into a
+.B @windows/95
+table needs
+.BR \(dqbestfit\(dq ,
+and the
+.B glyphs
+and
+.B upper_oem
+tokens, measured on Windows 10 and 11 and on Windows 11 alone, do
+not apply to an edition's table.
+.H 3 "Why Tables Differ"
+.P
+This section and the next are informative.
+They explain why one family has several tables and how to choose
+among them; they add no rule.
+.P
+A family is a mapping between characters and bytes that many programs
+carry, and no two producers carry it alike.
+Each built its own table, from a standard, a vendor's document or
+another producer's table, and revised it over the years.
+An edition is one release of a producer's table, and a fingerprint names
+a table by its contents, so editions whose tables are equal are one table.
+The tables of a family agree on most of what they hold.
+Where they differ, the difference is of one of five kinds:
+.na
+.TS H
+box, tab(|);
+lB lB lB
+lw(1.25i) lw(1.95i) lw(2.6i).
+Kind|What differs|Example
+_
+.TH
+Revision|T{
+An edition maps a byte or character that an earlier edition did not.
+T}|T{
+0x80 in
+.B cp1252
+is U+20AC \(lq\[u20AC]\(rq from Windows 98 on, and in every other
+producer; Windows 95's cp1252 predates the euro and decodes 0x80 as U+0080.
+T}
+_
+Unassigned byte|T{
+A byte the standard leaves empty is a control character in one table and
+refused in another.
+T}|T{
+0x81 in
+.B cp1252
+decodes as U+0081 under
+.BR windows ,
+.B icu
+and
+.BR whatwg ,
+and is refused by
+.BR glibc ,
+.BR java ,
+.B musl
+and
+.BR citrus .
+T}
+_
+Different character|T{
+One byte is a different character in different tables.
+T}|T{
+0x5C is U+00A5 \(lq\[u00A5]\(rq in
+.B shift_jis
+and U+005C \(lq\e\(rq in
+.BR cp932 ;
+0x8160 is U+301C WAVE DASH in
+.B shift_jis
+and U+FF5E FULLWIDTH TILDE in
+.BR cp932 .
+T}
+_
+Moved code point|T{
+Where a standard moved characters out of the Private Use Area, a code
+point has the bytes of its old position in one table and of its new
+position in another.
+T}|T{
+U+E78D in
+.B gb18030
+is 84318236 under
+.BR @std ,
+a6d9 under
+.BR @citrus/freebsd13.2 ,
+8431a437 under
+.B @libiconv/1.7
+and 8336cb32 under
+.B @whatwg/2024-09-18
+(Section 4.7.1).
+T}
+_
+Error handling|T{
+What a table writes for a character it cannot map, or reads for a byte
+it cannot decode.
+T}|T{
+U+20AC into
+.B cp1252@windows/95
+with
+.B bestfit
+is 3f \(lq?\(rq; musl writes
+.BR * ,
+FreeBSD Citrus
+.B ?
+(Section 4.2.2, Section 4.3.1).
+T}
+.TE
+.ad
+.TB "Why Tables of a Family Differ"
+.P
+The kinds can meet in one character, and that character can be ASCII.
+A backslash is one byte, 5c, in every
+.B cp932
+table and in eight producers'
+.BR shift_jis .
+But
+.BR shift_jis@std ,
+which follows the JIS standard, gives 0x5C to the yen sign and writes the
+backslash as 815f, as do Apple's in every macOS release measured, MySQL's and
+PHP 8.1.0; and the
+Shift_JIS of libiconv and of Citrus refuse it, so those loop iterations emit
+nothing:
+.DS
+.ft CW
+$ hx \-L \-p '\e' 'for cs in charsets("shift_jis@*") {
+    emit(hex(convert(pass, "utf8", cs)), cs) }'
+shift_jis@std,shift_jis@apple/macos10.7,shift_jis@mysql/5.0.37,
+  shift_jis@mysql/5.5.3,shift_jis@php/8.1.0	815f
+shift_jis@glibc/2.15,shift_jis@glibc/2.30,shift_jis@glibc/2.31,
+  shift_jis@glibc/2.35,shift_jis@icu/macos14,shift_jis@java/1.8.0_362,
+  shift_jis@musl/1.1.24,shift_jis@musl/1.2.5,shift_jis@musl/1.2.6,
+  shift_jis@oracle/10.1.0.5,shift_jis@oracle/10.2.0.5,
+  shift_jis@php/5.2.0,shift_jis@php/5.2.9,shift_jis@php/8.1.8,
+  shift_jis@postgresql/8.3.0,shift_jis@python/3.4.3,
+  shift_jis@solaris/10u9,shift_jis@whatwg/2024-09-18	5c
+.ft R
+.DE
+(Each line is one line; they are folded here.)
+.P
+Most passwords meet none of these differences, and for them every table of
+the family gives the same bytes: the choice of table matters only for a
+password with a character where the tables disagree.
+.B \-L
+(Section 9.2) shows which: the labels that share a line gave the same
+bytes.
+Appendix C lists every measured difference between the Windows editions.
+.H 3 "Choosing a Table"
+.P
+The table to use is the one the hashing software used.
+It is a property of the site, not of the password: the bytes that were
+hashed are the bytes that software wrote.
+.na
+.TS H
+box, tab(|);
+lB lB
+lw(2.2i) lw(3.7i).
+Where the password became bytes|Table
+_
+.TH
+A program that converts nothing|T{
+The bytes it was given; on Unix and the web today, usually
+.BR utf8 .
+T}
+A web form|T{
+The page's charset at
+.BR @whatwg :
+the browser, which follows the WHATWG Encoding Standard, encodes the form
+before the server sees it.
+T}
+T{
+A Windows program that is not Unicode
+T}|T{
+\fBcp\fP\fINNN\fP\fB@windows/\fP\fIedition\fP:
+the ANSI page of the system locale (the OEM page for a console or DOS
+program), at the Windows version (Section 4.5).
+T}
+A Windows program that is Unicode|T{
+.BR utf16le ;
+no code page is involved.
+An NTLM hash is this case.
+T}
+A PHP program using mbstring|T{
+.B @php
+at the PHP release, for
+.BR mb_convert_encoding() .
+T}
+A C program on Linux|T{
+.BR @glibc ;
+on Alpine Linux and other musl systems,
+.BR @musl .
+T}
+T{
+A C program on FreeBSD, or on macOS 14 or later
+T}|T{
+.B @citrus
+T}
+A C program on Solaris|T{
+.B @solaris
+T}
+T{
+A program linked with GNU libiconv
+T}|T{
+.B @libiconv
+at the libiconv release.
+T}
+T{
+A C program on macOS before 14
+T}|T{
+.B @libiconv/macos10.7
+T}
+T{
+A macOS program using Foundation (NSString, Swift's String.Encoding)
+T}|T{
+.B @apple
+at the macOS release.
+T}
+A Java or Python program|T{
+.B @java
+or
+.BR @python ,
+at the runtime's version.
+T}
+A program that uses ICU|T{
+.B @icu
+T}
+A program using Oracle's OCI|T{
+.BR @oracle ,
+at the client release.
+T}
+MySQL's CONVERT()|T{
+.BR @mysql ,
+at the server release.
+T}
+T{
+PostgreSQL's convert_from() and convert_to()
+T}|T{
+.BR @postgresql ,
+at the server release.
+T}
+.TE
+.ad
+.TB "Choosing a Table by Origin"
+.P
+When the software is not known, let the hash decide.
+A
+.B charsets()
+loop (Section 4.7.1) computes the password under every candidate table,
+and the table whose digest matches is the answer.
+Tables that give the same digest for that password cannot be told apart by
+it, and need not be.
+Under
+.B \-L
+the matching line names every table that wrote those bytes, and that list
+is itself a clue to the site's software.
 .H 3 "Transfer Encodings"
 .na
 .TS
@@ -3303,6 +4024,18 @@ convert(x, from, to, token, ...)
 .ft R
 .DE
 .P
+.B convert()
+has two uses.
+It converts: text from one charset to another, and bytes from one
+transfer encoding to another.
+And it compares: hx carries the measured tables of many producers
+(Section 4.2.2), so one input can be converted under each of them,
+side by side, and where they write different bytes for the same text
+is where a password can be mis-coded between two programs.
+A
+.B charsets()
+loop (Section 4.7.1) runs that comparison over every table at once.
+.P
 .I from
 and
 .I to
@@ -3387,6 +4120,7 @@ prints the instruction with its operands, for example
 CONVERT    convert utf8->cp437 [bestfit,fail] premap=upper_oem
 .ft R
 .DE
+.SK
 .H 3 "Policy Tokens"
 .P
 A policy token says what happens to input the decoder cannot
@@ -3396,7 +4130,7 @@ Without a token, the group's default (listed first) applies.
 .TS H
 box, tab(|);
 lB lB lB lB
-lw(0.9i) lf(CW) lw(1.0i) lw(3.1i).
+ltw(0.9i) lf(CW) lw(1.0i) lw(3.1i).
 Group|Tokens|Applies to|Meaning
 _
 .TH
@@ -3427,6 +4161,11 @@ T}|\f(CWcp\fINNN\fR source|T{
 \f(CWkeep\fP: \fBMultiByteToWideChar\fP with no flags; every byte decodes (Section 4.5.2).
 .br
 \f(CWnull\fP: \fBMultiByteToWideChar\fP with \fBMB_ERR_INVALID_CHARS\fP; a byte or pair Windows rejects makes the whole result null.
+T}
+\^|ignore|T{
+any source or target that can meet what cannot be converted
+T}|T{
+Drop what cannot be converted and write the rest, as \fBiconv \-c\fP, //IGNORE and Python's \f(CWerrors="ignore"\fP do. On decode each ill-formed or undefined unit is dropped, by the multi-byte error rule (a \f(CWcp\fINNN\fR pair the strict decode rejects is one unit), and so are a lone surrogate and an odd final byte of \f(CWutf16*\fP. On encode an unmappable character is dropped: \(lqŁódź2024\(rq in \f(CWcp1252\fP is \f(CWf3 64 32 30 32 34\fP. It fills the ill-formed source, lone surrogate, encode and unmappable groups, so it cannot be given with any of their tokens. With a producer edition's table it is a compile error: to decode, \f(CWkeep\fP gives the producer's measured lenient decode; the producer's own encode-side discard was not measured. Windows 95, which has no strict encode, cannot take it.
 T}
 _
 glyph|glyphs|T{
@@ -3829,6 +4568,54 @@ convert(pass, "utf8", "cp437", "upper_oem")
 .br
 convert(): premap 'upper_oem' is Windows' best-fit OEM conversion; give "bestfit" with it
 T}
+_
+T{
+A producer without an edition, where its editions differ
+T}|T{
+convert(pass, "cp1252@windows", "utf8")
+.br
+convert(): 'cp1252@windows': the windows editions differ on cp1252; name one, as cp1252@windows/<edition>: 95 (4.0), 98 (4.10), xp (5.1), 7 (6.1 to 6.3; also 8, 8.1), 10 (10.0; also 11, 11iot)
+T}
+_
+T{
+A version in no edition's range
+T}|T{
+convert(pass, "cp1252@windows/6.0", "utf8")
+.br
+convert(): 'cp1252@windows/6.0': windows has no edition '6.0'; editions: 95 (4.0), ...
+T}
+_
+T{
+An edition without the family
+T}|T{
+convert(pass, "cp932@windows/95", "utf8")
+.br
+convert(): 'cp932@windows/95': windows/95 has no cp932; editions that have it: xp (5.1), ...
+T}
+_
+T{
+A producer not yet measured
+T}|T{
+convert(pass, "cp932@php", "utf8")
+.br
+convert(): 'cp932@php': hx has no measured php tables yet
+T}
+_
+T{
+A strict encode the edition cannot do
+T}|T{
+convert(pass, "utf8", "cp1252@windows/95")
+.br
+convert(): 'cp1252@windows/95' has no strict encode (that Windows rejects WC_NO_BEST_FIT_CHARS); give "bestfit"
+T}
+_
+T{
+\f(CWglyphs\fP or \f(CWupper_oem\fP on an edition
+T}|T{
+convert(pass, "cp437@windows/xp", "utf8", "glyphs")
+.br
+convert(): token 'glyphs' does not apply to 'cp437@windows/xp': the glyph reading was measured on Windows 10 and 11 only; use cp437
+T}
 .TE
 .ad
 .TB "convert() Compile-Time Errors"
@@ -3870,7 +4657,15 @@ meets a byte or pair that the strict Windows decode rejects;
 .B fail
 is given and a character is unmappable;
 .LI
-a strict transfer decoder meets text its encoder cannot produce.
+a strict transfer decoder meets text its encoder cannot produce;
+.LI
+a producer's measured table meets a character or byte sequence the
+producer refuses, under the strict conversion (the token
+.B null
+or
+.BR fail ,
+or no token for a strict producer): hx writes no substitute the
+producer did not (Section 4.7.1).
 .LE
 .P
 A hash over a null result hashes the empty string, which looks
@@ -4343,11 +5138,16 @@ an invalid pair, or a lead byte at the end or before NUL, makes the
 whole result null.
 The libraries do otherwise: Java
 .BR windows-31j ,
-ICU and WHATWG
+WHATWG
 .BR shift_jis ,
 and Python and Perl
 .B cp932
-keep the trail byte and emit U+FFFD.
+keep the trail byte and emit U+FFFD;
+ICU's
+.B shift_jis
+and
+.B cp932
+(both ibm-943_P15A-2003) keep it and emit U+001A, SUB.
 The standard and
 .B _web
 multi-byte charsets follow the Encoding Standard's error rule
@@ -4697,9 +5497,11 @@ cpNNN code pages, Windows case tables and LM preparation: Windows 11
 KOI8-R and KOI8-U: RFC 1489 and RFC 2319
 iso8859_N: ISO/IEC 8859; mac_* and adobe_symbol: Apple; adobe_standard: Adobe
 jis_x0201: JIS X 0201; kz1048: STRK1048-2002; viscii: RFC 1456; hp_roman8, dec_mcs: RFC 1345
-atascii, petscii, petscii_shifted: Unicode L2/19-025; ascii: ANSI X3.4
+atascii, petscii, petscii_shifted: Unicode L2/19-025; ascii: ANSI X3.4;
+    cp864_ibmgraph: IBMGRAPH.TXT
 shift_jis, euc_jp, iso2022jp: JIS X 0208, JIS X 0212, RFC 1468; euc_kr: KS X 1001;
     euc_jp_c1, euc_kr_c1: with C1, as glibc
+euc_jis_2004, shift_jis_2004: JIS X 0213:2004 (x0213.org); euctw: CNS 11643, as glibc and libiconv
 gb2312, gb18030: GB 18030-2022; *_web: WHATWG Encoding Standard
 utf32*, utf16, cesu8, utf7: Unicode, UTR #26, RFC 2152; gsm0338: 3GPP TS 23.038;
     t61: ITU-T T.61
@@ -4707,7 +5509,7 @@ utf32*, utf16, cesu8, utf7: Unicode, UTR #26, RFC 2152; gsm0338: 3GPP TS 23.038;
 .ft R
 .DE
 .P
-Each source is printed on one line; the two longest are wrapped
+Each source is printed on one line; the three longest are wrapped
 here.
 .H 3 "Case Mapping"
 .P
@@ -4966,7 +5768,7 @@ ebcdic|T{
 cp37, cp500, cp875, cp1026, cp1047, cp1140\(encp1149
 T}
 cjk|T{
-Chinese, Japanese and Korean (CJK): cp932, cp936, cp949, cp950, cp1361, jis_x0201, cp10001, cp10002, cp10003, cp10008, shift_jis, euc_jp, iso2022jp, euc_kr, gb2312, gb18030, the seven \f(CW_web\fP charsets, euc_jp_c1, euc_kr_c1
+Chinese, Japanese and Korean (CJK): cp932, cp936, cp949, cp950, cp1361, jis_x0201, cp10001, cp10002, cp10003, cp10008, shift_jis, euc_jp, iso2022jp, euc_kr, gb2312, gb18030, the seven \f(CW_web\fP charsets, euc_jp_c1, euc_kr_c1, euctw, euc_jis_2004, shift_jis_2004
 T}
 unicode|T{
 utf8, utf16le, utf16be, utf16, utf32le, utf32be, utf32, cesu8, utf7
@@ -4988,6 +5790,168 @@ are in
 only.
 A group gains members as encodings are added to the registry, so a
 group is a search convenience, not a fixed list.
+.P
+.B charsets()
+also takes a pattern of the qualified form, with
+.B *
+for the family, the producer or the edition:
+.B charsets("cp932@*")
+lists every distinct table of cp932,
+.B charsets("*@windows/xp")
+every page of one edition,
+.B charsets("*@std")
+hx's readings of the published standards, and
+.B charsets("producers")
+the tables of the producers that convert the most passwords.
+.B charsets("cp1252#e43b9fa6")
+lists the one table of that fingerprint, named
+.BI cp1252# 16-digits\fR.
+Each distinct table is listed once, named for the oldest Windows
+edition that has it, or else for the first producer edition that
+has it, producers in alphabetical order and each producer's editions
+oldest first, so a table Windows shares with a producer carries Windows'
+name.
+A
+.B charsets()
+loop, over a group or a pattern, emits each distinct value once per
+input, keeping the first label: the editions of a page agree on most
+characters, so a password without a disputed one is one candidate,
+not one per edition, and a value Windows writes is labelled with
+Windows' name.
+With
+.B \-L
+(Section 9.2) each value is written once, at the end of the input,
+after the labels of every table that wrote it, comma-separated:
+.DS
+.ft CW
+$ hx \-L \-p 'さくら\[u2161]' 'for cs in charsets("cp932@*") {
+    emit(md5(convert(pass, "utf8", cs)), cs) }'
+cp932@windows/xp,cp932@windows/7,cp932@windows/10,cp932@apple/macos10.7,
+  cp932@citrus/freebsd13.2,cp932@citrus/freebsd14.0,
+  cp932@citrus/macos14,cp932@citrus/macos15,cp932@citrus/macos26,
+  cp932@glibc/2.15,cp932@glibc/2.30,cp932@glibc/2.31,cp932@glibc/2.35,
+  cp932@icu/macos14,cp932@java/1.8.0_362,cp932@mysql/5.0.37,
+  cp932@mysql/5.5.3,cp932@oracle/10.1.0.5,cp932@oracle/10.2.0.5,
+  cp932@php/5.2.0,cp932@php/5.2.9,cp932@php/5.3.3,cp932@php/8.1.0,
+  cp932@php/8.1.11,cp932@python/3.4.3,cp932@solaris/10u9,
+  cp932@whatwg/2024-09-18	8c453edc99505f81388041a8569ff442
+cp932@libiconv/1.7,cp932@libiconv/1.8,cp932@libiconv/1.9.1,
+  cp932@libiconv/1.11,cp932@libiconv/1.18,cp932@postgresql/8.3.0	9fc7e484cdc74e414ade88cb32d4515c
+cp932@musl/1.2.5,cp932@musl/1.2.6	8679afff80caa901199dc433c2314a92
+.ft R
+.DE
+(The first two lines are one line each; they are folded here.)
+.P
+A producer's measured table writes only what the producer wrote, under
+the token given or the producer's default.
+Where the producer refuses a character or a byte sequence, the strict
+conversion is null (Section 4.3.4), never hx's default character or
+U+FFFD, and a loop iteration whose conversion a producer refused
+emits nothing.
+Each iteration of a
+.B charsets()
+loop starts fresh: a refusal silences only its own iteration's
+.BR emit() ,
+so an
+.B if
+around
+.B emit()
+labels each value with every table that wrote it.
+Only the program's own
+.B convert()
+has that effect: a predicate's test conversion does not, so
+.B encodes()
+(Section 4.7.2) lets a loop name the tables that refuse:
+.DS
+.ft CW
+$ hx \-L \-p '$HEX[e280af]' 'for cs in charsets("cp1252@*") {
+    if encodes(pass, "utf8", cs) {
+        emit("writes " . hex(convert(pass, "utf8", cs)), cs)
+    } else { emit("refused", cs) } }'
+hx:1: charsets("cp1252@*"): 1 of 29 tables left out, as they cannot do
+    this loop's conversions (e.g. encodes(): 'cp1252@windows/95' has
+    no strict encode (that Windows rejects WC_NO_BEST_FIT_CHARS); give
+    "bestfit"); hx -b lists them
+cp1252@windows/98,cp1252@windows/xp,cp1252@windows/10,
+  cp1252@mysql/5.0.37,cp1252@mysql/5.5.3,cp1252@mysql/5.6.2,
+  cp1252@php/5.2.0,cp1252@php/7.1.16,cp1252@php/8.1.0,
+  cp1252@solaris/10u9	writes 3f
+cp1252@apple/macos10.7,cp1252@citrus/macos14,cp1252@glibc/2.15,
+  cp1252@glibc/2.30,cp1252@glibc/2.31,cp1252@glibc/2.35,
+  cp1252@icu/macos14,cp1252@java/1.8.0_362,cp1252@libiconv/1.7,
+  cp1252@libiconv/1.8,cp1252@libiconv/1.9.1,cp1252@libiconv/1.18,
+  cp1252@postgresql/8.3.0,cp1252@python/3.4.3,cp1252@whatwg/2024-09-18	refused
+cp1252@citrus/freebsd13.2	writes 
+cp1252@musl/1.1.24	writes 2a
+cp1252@oracle/10.1.0.5	writes bf
+.ft R
+.DE
+(The note and the second and third lines are each one line; they are
+folded here.)
+MySQL, Oracle and PHP substitute by default, and Solaris writes
+.B ?
+without reporting an error, so
+.B encodes()
+is true for them and their substitute is written.
+A substitute the producer itself writes is kept: musl's
+.BR * ,
+FreeBSD's
+.BR ? ,
+its U+3013 (the geta mark) or nothing, as measured.
+On U+E78D, for example, glibc refuses, and the loop over
+.B gb18030@*
+has no glibc line:
+.DS
+.ft CW
+$ hx \-p '$HEX[ee9e8d]' 'for cs in charsets("gb18030@*") {
+    emit(hex(convert(pass, "utf8", cs)), cs) }'
+gb18030@std	84318236
+gb18030@apple/macos10.7	a6d9
+gb18030@libiconv/1.7	8431a437
+gb18030@whatwg/2024-09-18	8336cb32
+.ft R
+.DE
+.P
+A
+.B charsets()
+loop, over a group or a pattern, runs over the tables that can do
+every conversion its variable takes part in, with the tokens given.
+A table that cannot is left out of the loop at compile time: a
+producer's measured table that has no best fit (Java, Python, musl,
+WHATWG) when the body asks for
+.BR \(dqbestfit\(dq ;
+Windows 95, which has no strict encode, when it asks for a strict
+encode.
+hx writes one note on stderr, the number left out and the first
+reason, and
+.B "hx \-b"
+names each table left out and why.
+The program is the one the loop would be had the tables left out
+never been in it, so a loop that loses no table is the loop over its
+whole list.
+If no table is left, the loop is a compile-time error.
+A list of names is not filtered, and neither is a single name: a
+table named there that cannot do the conversion is a compile-time
+error.
+.DS
+.ft CW
+$ hx \-p 'a\[Eu]' 'for cs in charsets("cp1252@*") {
+    emit(hex(convert(pass, "utf8", cs, "bestfit")), cs) }'
+hx:1: charsets("cp1252@*"): 6 of 29 tables left out, as they cannot do
+    this loop's conversions (e.g. 'cp1252@java/1.8.0_362' is a
+    producer's measured table, and hx carries no best fit of it); hx
+    -b lists them
+cp1252@windows/95	613f
+cp1252@windows/98	6180
+$ hx \-p 'a\[Eu]' 'for cs in charsets("cp1252@*") {
+    emit(hex(convert(pass, "utf8", cs)), cs) }'
+hx:1: charsets("cp1252@*"): 1 of 29 tables left out, as they cannot do
+    this loop's conversions (e.g. 'cp1252@windows/95' has no strict
+    encode (that Windows rejects WC_NO_BEST_FIT_CHARS); give
+    "bestfit"); hx -b lists them
+cp1252@windows/98	6180
+.ft R
+.DE
 .H 3 "Success and Failure"
 .P
 A failed conversion is null (Section 4.3.4): a
@@ -5020,14 +5984,29 @@ is true when
 .BI convert(convert( x ,\  a ,\  b ),\  b ,\  a )
 gives back
 .IR x .
+.LI
+.BI encodes( x ,\  a ,\  b )
+is true when
+.BI convert( x ,\  a ,\  b )
+is not null: the target wrote something for
+.IR x ,
+its own substitute included, or, for a producer's table, wrote what the
+producer writes, which may be nothing.
+It is false only where the conversion is refused.
+It is the encode counterpart of
+.BR valid() ,
+and tells a refusal from a substitute, which
+.B roundtrip()
+cannot: a substitute does not survive the round trip either.
 .LE
 .P
-Both predicates are the empty string when
+The three predicates are the empty string when
 .I x
 is empty:
-.B valid(\(dq\(dq,\ \fIcs\fP)
-and
+.BR valid(\(dq\(dq,\ \fIcs\fP) ,
 .B roundtrip(\(dq\(dq,\ \fIa\fP,\ \fIb\fP)
+and
+.B encodes(\(dq\(dq,\ \fIa\fP,\ \fIb\fP)
 are false, because the empty string is also the null result of a
 failed conversion and a search must not report it as a reading.
 .P
@@ -5069,6 +6048,8 @@ emit(): label 1 must be a string literal or a loop variable
     convert(), valid() or roundtrip() encoding, or as an emit() label
 charsets(): unknown group 'x' (all, windows, oem, iso8859, mac,
     ebcdic, cjk, unicode)
+charsets("iso8859"): none of its 15 tables can do this loop's
+    conversions (e.g. token 'bestfit' does not apply to utf8 -> latin1)
 .ft R
 .DE
 .H 3 "Text Programs as Hash Types"
@@ -5248,7 +6229,7 @@ hashpipe \-X 'emit(convert(pass, "utf8", "cp437", "fail"), "")' |
 .P
 For the four input lines above it writes four lines:
 900150983cd24fb0d6963f7d28e17f72, the MD5 of \(lqabc\(rq;
-58ba7118937e09003b1fa2505001f270, the MD5 of e2809a, as before;
+58ba7118937e09003b1fa2505001f270, the MD5 of e2809a, as in the previous example;
 and d41d8cd98f00b204e9800998ecf8427e twice.
 \(lq\[u20AC]\(rq and U+0430 are not in CP437, so the first stage
 writes an empty line for each, and the last stage hashes those empty
@@ -5929,8 +6910,8 @@ when testing SHA-512 candidates.
 .H 2 "PHPBB3 / phpass"
 .DS
 .ft CW
-$ hashpipe -X 'h = md5_bin(salt . pass); \\
-    for i = 1 to 2047 { h = md5_bin(h . pass) }; \\
+$ hashpipe -X 'h = md5_bin(salt . pass);
+    for i = 1 to 2047 { h = md5_bin(h . pass) };
     "$H$9" . salt . phpass_encode(h)' \\
     -p password -s saltsalt
 $H$9saltsaltWxax0v4yfV8oT17RChGlx1
@@ -6075,11 +7056,12 @@ flag prints the compiled bytecode:
 .DS
 .ft CW
 $ hx -b 'sha1(md5(pass) . salt)'
---- hx bytecode: 6 instructions, 4 vars, 0 strings ---
+--- hx bytecode: 6 instructions, 5 vars, 0 strings ---
   var[0] = pass
   var[1] = salt
   var[2] = salt2
   var[3] = pepper
+  var[4] = user
     0  PUSH_VAR   0 (pass)
     1  CALL       md5 nargs=1
     2  PUSH_VAR   1 (salt)
@@ -6095,6 +7077,87 @@ Arguments are pushed left to right, function calls consume
 their arguments and push the result.
 The variable slot assignments, string constant table, and
 instruction addresses are all visible.
+Before the listing,
+.B \-b
+names on stderr each table a
+.B charsets()
+loop left out, and why (Section 4.7.1).
+.P
+The
+.B \-L
+flag (standalone hx only) changes what a
+.B charsets()
+loop writes: each distinct value once, at the end of the input,
+after the labels of every table that wrote it, comma-separated
+(Section 4.7.1).
+.H 2 "Listing the Tables (\-l)"
+.P
+The
+.B \-l
+flag (standalone hx only) lists the tables
+.BR convert() ,
+.B valid()
+and
+.B charsets()
+reach, and exits.
+Each table is one line of five tab-separated fields:
+.BL
+.LI
+the canonical name: hx's name for its own table, or for a producer
+edition's table the first
+.IB family @ producer / edition
+that has it, in the order of Appendix C;
+.LI
+the fingerprint, its first 16 hexadecimal digits (the digits a program
+stores as
+.IB family # fingerprint ),
+or
+.B \-
+for a table that has none (a transfer encoding, a Unicode form, hx's own
+standard tables);
+.LI
+the
+.B charsets()
+groups that list the table, or
+.BR \- ;
+.LI
+every other
+.IB family @ producer / edition
+with the same table, or
+.BR \- ;
+.LI
+every spelling that reaches the table: for hx's own, its name, the D6
+names and the iconv names (Appendix C); for an edition's,
+.IB family # fingerprint
+and the family under each alias of each edition that has it.
+.LE
+.P
+With no argument hx lists every table: the charsets, transfer encodings and
+Unicode forms of the registry, each followed by the producer editions'
+tables of that family, and then the conversion functions
+.RB ( cp1252_to_utf8 ,
+.BR utf8_to_cp932_bestfit ,
+\&...), each with
+.B function
+for its groups and, in the last field, the conversion it stands for.
+An argument is a
+.B charsets()
+group, a pattern (Section 4.7.1), a
+.IB family # fingerprint ,
+or one name, which lists the one table it resolves to (or, for a
+conversion function's name, that function's line):
+.DS
+.ft CW
+$ hx -l SJIS
+shift_jis	-	all,cjk	-	shift_jis,CSSHIFTJIS,MS_KANJI,SHIFT-JIS,SJIS
+.ft R
+.DE
+.P
+An argument that resolves to nothing is the compile error
+.B convert()
+gives for it, on standard error, and hx exits 1.
+The lines come from the tables Appendix C is generated from, so the two
+cannot disagree.
 .H 1 "The Algorithm Catalog"
 .PF "'The Algorithm Catalog' \\\\nP'Waffle'"
 .P

@@ -1,5 +1,18 @@
 .H 1 "Appendix A: mdxfind Type to hx Expression Reference"
 .PF "'Appendix A' \\\\nP'Waffle'"
+.P
+Where an expression names a placeholder, such as
+.I N
+or
+.IR P ,
+the italic note after it gives the placeholder's values, and the
+expression is a template: the type is that expression for each value,
+a loop where the note gives several (each length of a range, each
+lowercase position) and one value where it gives one (an iteration
+count, a key-derivation cost).
+The catalog's duplicate check tests a template as an instance of itself,
+with each placeholder bound to 21, a value inside every documented range.
+.\" ebook: entries
 .TS H
 expand;
 lw(0.5i) lw(1.8i) lw(3.6i).
@@ -286,29 +299,29 @@ e260	MD5USERIDMD5	md5(user . md5(pass))
 e261	MD5USERIDMD5MD5	md5(user . md5(md5(pass)))
 e262	MD5MD5UC	md5(upper(md5(pass)))
 e263	MD5USERnulPASS	md5(user . fromhex("00") . pass)
-.\" STEP e264: md5(pad(PREV))
+.\" STEP e264: md5(pad(PREV, 100))
 e264	RADMIN2	md5(pad(pass, 100))
 e265	MD5RADMIN2	md5(md5(pad(pass, 100)))
 e266	MD5RADMIN2SHA1	md5(md5(pad(sha1(pass), 100)))
-.\" STEP e267: md5(pad(PREV))
+.\" STEP e267: md5(pad(PREV, 100))
 e267	RADMIN2MD5	md5(pad(md5(pass), 100))
-.\" STEP e268: md5(pad(PREV))
+.\" STEP e268: md5(pad(PREV, 100))
 e268	RADMIN2MD5MD5	md5(pad(md5(md5(pass)), 100))
-.\" STEP e269: md5(pad(PREV))
+.\" STEP e269: md5(pad(PREV, 100))
 e269	RADMIN2MD5UC	md5(pad(upper(md5(pass)), 100))
-.\" STEP e270: md5(pad(PREV))
+.\" STEP e270: md5(pad(PREV, 100))
 e270	RADMIN2MD5SHA1	md5(pad(md5(sha1(pass)), 100))
-.\" STEP e271: md5(pad(PREV))
+.\" STEP e271: md5(pad(PREV, 100))
 e271	RADMIN2SHA1	md5(pad(sha1(pass), 100))
-.\" STEP e272: md5(pad(PREV))
+.\" STEP e272: md5(pad(PREV, 100))
 e272	RADMIN2SQL5-40	md5(pad(upper(sha1(sha1_bin(pass))), 100))
-.\" STEP e273: md5(pad(PREV))
+.\" STEP e273: md5(pad(PREV, 100))
 e273	RADMIN2BASE64	md5(pad(base64(pass), 100))
-.\" STEP e274: md5(pad(PREV))
+.\" STEP e274: md5(pad(PREV, 100))
 e274	RADMIN2SHA1MD5	md5(pad(sha1(md5(pass)), 100))
-.\" STEP e275: md5(pad(PREV))
+.\" STEP e275: md5(pad(PREV, 100))
 e275	RADMIN2SQL3	md5(pad(mysql3(pass), 100))
-.\" STEP e276: md5(pad(PREV))
+.\" STEP e276: md5(pad(PREV, 100))
 e276	RADMIN2MD5MD5MD5	md5(pad(md5(md5(md5(pass))), 100))
 e277	MD5RADMIN2MD5	md5(md5(pad(md5(pass), 100)))
 e278	MD51SALTMD5	\fI(complex: iterates over single-char salts)\fP
@@ -970,7 +983,7 @@ e870	AIX-SHA256	pbkdf2_sha256(pass, salt, N, 32) \fI(AIX {ssha256})\fP
 e871	AIX-SHA512	pbkdf2_sha512(pass, salt, N, 64) \fI(AIX {ssha512})\fP
 e872	IPMI2-SHA1	hmac_sha1(rakp_data, pass) \fI(IPMI 2.0 RAKP)\fP
 e873	IPMI2-MD5	hmac_md5(rakp_data, pass) \fI(IPMI 2.0 RAKP)\fP
-e874	KRB5PA23	rc4_hmac_md5(pass, realm, user, timestamp) \fI(see Note [49])\fP
+e874	KRB5PA23	rc4_hmac_md5(pass) \fI(see Note [49])\fP
 e875	MYSQL-SHA256CRYPT	sha256crypt(pass, salt) \fI(MySQL)\fP
 e876	DRUPAL7	phpass(pass, salt, N) \fI(Drupal 7)\fP
 e877	SYBASE-ASE	sha256(salt . pass) \fI(Sybase ASE)\fP
@@ -1011,7 +1024,7 @@ e910	ORACLE12	pbkdf2_sha512(pass, salt, 4096, 64) \fI(Oracle 12c)\fP
 e911	COLDFUSION10	sha256(salt . upper(sha1(pass))) \fI(Adobe ColdFusion 10)\fP
 e912	AZURESYNC	pbkdf2_sha256(pass, salt, 1000, 32) \fI(Azure AD Sync; see Note [49])\fP
 e913	ANDROIDFDE	pbkdf2_sha1(pass, salt, 2000, 16) \fI(Android FDE master key)\fP
-e914	KRB5TGS23	rc4_hmac_md5(pass, realm, spn) \fI(Kerberos 5 TGS etype 23; see Note [49])\fP
+e914	KRB5TGS23	rc4_hmac_md5(pass, 2) \fI(Kerberos 5 TGS etype 23; see Note [49])\fP
 e915	AXCRYPT	axcrypt(pass, fromhex(salt), iter) \fI(AES Key Wrap)\fP
 e916	AXCRYPTSHA1	cut(sha1(pass), 0, 32) \fI(stored as $axcrypt_sha1$ then these 32 hex digits)\fP
 e917	CISCO9	scrypt(pass, salt, 16384, 1, 1) \fI(Cisco Type 9)\fP
@@ -1118,7 +1131,7 @@ e991	MD5SALT1SALT2	md5(salt . pass . salt2) \fI(also John dynamic_1560, SocialEn
 e992	SYMFONY256	\fINote [39]\fP
 e993	WPBCRYPT	bcrypt(base64(hmac_sha384_bin(pass, "wp-sha384")), salt, N) \fI(WordPress)\fP
 e994	GOST12512CRYPT	gost12_512crypt(pass, salt, rounds)
-e995	YESCRYPT	yescrypt(pass, salt, N, r, p)
+e995	YESCRYPT	yescrypt(pass, salt)
 e996	MD5SHA256SHA256	md5(sha256(sha256(pass)))
 e997	BSDICRYPT	bsdicrypt(pass, salt)
 e998	GOST-YESCRYPT	gost_yescrypt(pass, salt)
@@ -1525,16 +1538,11 @@ The hx primitive
 performs the UTF-7 conversion directly via iconv.
 .P
 .B "mdxfind quirk."
-The mdxfind compute path once appended the literal character
-.B X
-to the password before iconv-converting to UTF-7, then dropped
-the trailing converted byte from the result, to work around an
-iconv bug where a UTF-7 escape sequence at the end of the input
-would not be flushed without a following character.
-.B "That workaround is gone" :
+mdxfind's
 .B utf8_to_utf7
-flushes because it is told to, and it no longer writes into the
-candidate buffer.
+flushes a UTF-7 escape sequence at the end of the input, so the
+conversion is complete without a following character, and it writes
+nothing into the candidate buffer.
 mdxfind short-circuits the SHA-1 step when the UTF-7
 output is the same as the input (i.e., when the password
 contains no characters that require UTF-7 escaping) on the
@@ -2490,14 +2498,12 @@ with the inner hash applied twice. Reading
 as a repeat count for the separator bytes does not reproduce any emitted
 digest.
 .P
-Two expressions in this family were previously recorded inverted and are
-corrected above:
 .B e575
 and
 .B e576
 hash the UTF-16LE expansion with
 .BR MD4 ,
-so the outer hash is the NTLM-shaped one their outer-first names already
+so the outer hash is the NTLM-shaped one their outer-first names
 imply, not the inner
 .BR md5 / sha1 .
 .B e378
@@ -2731,11 +2737,10 @@ digest. Overlap detection is the point.
 .P
 This is why an oracle comparison against
 .B \-z
-must compare the CONSTRUCTION and treat a width difference as expected. An
-earlier revision of this row encoded the observed width as
+must compare the CONSTRUCTION and treat a width difference as expected. The
+row does not encode the observed width: an expression such as
 .B "cut(hmac_wrl(pass, user), 0, 64)"
-and was wrong to: that asserts the algorithm yields 32 bytes, which it does
-not.
+would assert that the algorithm yields 32 bytes, which it does not.
 .H 3 "Note [31]"
 .B "MANGOS (e540), and why John dynamic_35 must not be mapped to it."
 The row is correct and uppercases BOTH operands. It is the inner SHA-1 of the
@@ -3316,12 +3321,14 @@ _
 md4(pass)	128 bit	8a9d093f14f8701df17732b2bb182c74
 md5(pass)	128 bit	5f4dcc3b5aa765d61d8327deb882cf99
 sha1(pass)	160 bit	5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8
-sha224(pass)	224 bit	d63dc919e201d7bc4c825630d2cf25fdc93d4b2f0d46706d29038d01
+sha224(pass)	224 bit	d63dc919e201d7bc4c825630d2cf25fdc93d4b2f0d46706d29038d01\(dd
 sha256(pass)	256 bit	5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
-sha384(pass)	384 bit	a8b64babd8acb29e42e9a9862daa23bb\(dg
+sha384(pass)	384 bit	a8b64babd8acb29e42e9a9862daa23bb\(dg\(dd
 sha512(pass)	512 bit	b109f3bbbc244eb82441917ed06d618b\(dg
 .TE
 .TB "Core hash functions (default hex output)"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 \(dg Output truncated for display; full output is 96 or 128 hex characters.
 .P
@@ -3368,12 +3375,14 @@ center box;
 l l l.
 Function	Digest Size	Example (message = "password", key = "salt")
 _
-hmac_md5(pass, salt)	128 bit	961ff2373921d4eadfe97e4ccc56d3e2
+hmac_md5(pass, salt)	128 bit	961ff2373921d4eadfe97e4ccc56d3e2\(dd
 hmac_sha1(pass, salt)	160 bit	c1d0e06998305903ac76f589bbd6d4b61a670ba6
 hmac_sha256(pass, salt)	256 bit	84ec44c7d6fc41917953a1dafca3c7d7\(dg
-hmac_sha512(pass, salt)	512 bit	(128 hex characters)
+hmac_sha512(pass, salt)	512 bit	(128 hex characters)\(dd
 .TE
 .TB "HMAC functions (default hex output)"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 \(dg Truncated for display.
 HMAC functions support _bin, _hex, and _b64 suffixes.
@@ -3391,23 +3400,25 @@ pbkdf2_sha256(pass, salt, iter, dklen)	4	hex
 pbkdf2_sha512(pass, salt, iter, dklen)	4	hex
 pbkdf2_md5(pass, salt, iter, dklen)	4	hex
 pbkdf1_sha1(pass, salt, iter, dklen)	4	hex
-bcrypt(pass, salt, cost)	3	mcf
-yescrypt(pass, salt)	2	mcf
-scrypt(pass, salt, N, r, p, dklen)	6	hex
-argon2id(pass, salt, t, m, p, dklen)	6	hex
-argon2i(pass, salt, t, m, p, dklen)	6	hex
-argon2d(pass, salt, t, m, p, dklen)	6	hex
-argon2(pass, salt, t, m, p, dklen)	6	hex (alias for argon2id)
-pomelo(pass, salt, t_cost, m_cost)	4	hex
+bcrypt(pass, salt, cost)	3	mcf\(dd
+yescrypt(pass, salt)	2	mcf\(dd
+scrypt(pass, salt, N, r, p, dklen)	6	hex\(dd
+argon2id(pass, salt, t, m, p, dklen)	6	hex\(dd
+argon2i(pass, salt, t, m, p, dklen)	6	hex\(dd
+argon2d(pass, salt, t, m, p, dklen)	6	hex\(dd
+argon2(pass, salt, t, m, p, dklen)	6	hex (alias for argon2id)\(dd
+pomelo(pass, salt, t_cost, m_cost)	4	hex\(dd
 .TE
 .TB "Key derivation functions"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 Example:
 .DS
 .ft CW
 .ps 9
 $ echo password123 | hashpipe -X 'pbkdf2_sha256(pass, fromhex("73616c74"), 1000, 32)'
-632c2812e46d4604102ba7618e9d6d7d2f8128f6266b4a03264d2a0460b7dcb3
+49bd90cf7c94edd4b7fe921deddcac893fbeb740ebab576a94314fb3637d7b40
 
 $ echo password123 | hashpipe -X 'pbkdf1_sha1(pass, fromhex("73616c74"), 1000, 20)'
 c5baaad10eb03e9602037df936ccf3f5e8d9b4e8
@@ -3445,16 +3456,18 @@ center box;
 l l l.
 Function	Parameters	MCF Prefix
 _
-md5crypt(pass, salt)	2	$1$
-apr1(pass, salt)	2	$apr1$
-sha256crypt(pass, salt [, rounds])	2\(en3	$5$
-sha512crypt(pass, salt [, rounds])	2\(en3	$6$
-sm3crypt(pass, salt [, rounds])	2\(en3	$sm3$
-gost12_512crypt(pass, salt [, rounds])	2\(en3	$gost12512hash$
-descrypt(pass, salt)	2	(13-char)
-phpass(pass, salt, log2count)	3	$H$
+md5crypt(pass, salt)	2	$1$\(dd
+apr1(pass, salt)	2	$apr1$\(dd
+sha256crypt(pass, salt [, rounds])	2\(en3	$5$\(dd
+sha512crypt(pass, salt [, rounds])	2\(en3	$6$\(dd
+sm3crypt(pass, salt [, rounds])	2\(en3	$sm3$\(dd
+gost12_512crypt(pass, salt [, rounds])	2\(en3	$gost12512hash$\(dd
+descrypt(pass, salt)	2	(13-char)\(dd
+phpass(pass, salt, log2count)	3	$H$\(dd
 .TE
 .TB "Crypt-family functions (default MCF output)"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 Examples (pass = "password123", salt = "salt"):
 .DS
@@ -3519,11 +3532,14 @@ center box;
 l l l.
 Function	Args	Description
 _
-rc4_hmac_md5(pass)	1	Kerberos etype 23 key (HMAC-MD5 of NTLM hash)
-aes128_cts_hmac_sha1(pass, salt)	2	Kerberos etype 17 key (PBKDF2-SHA1, 16 bytes)
-aes256_cts_hmac_sha1(pass, salt)	2	Kerberos etype 18 key (PBKDF2-SHA1, 32 bytes)
+rc4_hmac_md5(pass)	1	Kerberos etype 23 key (HMAC-MD5 of NTLM hash), usage 1\(dd
+rc4_hmac_md5(pass, usage)	2	The same for key usage \fIusage\fP\(dd
+aes128_cts_hmac_sha1(pass, salt)	2	Kerberos etype 17 key (PBKDF2-SHA1, 16 bytes)\(dd
+aes256_cts_hmac_sha1(pass, salt)	2	Kerberos etype 18 key (PBKDF2-SHA1, 32 bytes)\(dd
 .TE
 .TB "Kerberos and protocol functions"
+.P
+\(dd Not in the standalone \fBhx\fP interpreter; \fBhashpipe\fP has it.
 .P
 Examples (pass = "password123"):
 .DS
@@ -3531,6 +3547,9 @@ Examples (pass = "password123"):
 .ps 9
 rc4_hmac_md5(pass)
   358bd5d2c85ea4cddfa181278c361fdd
+
+rc4_hmac_md5(pass, 2)
+  154b10dff67b5eb092e284b42bbfa656
 
 aes128_cts_hmac_sha1(pass, salt)
   06ca0b78b558933164fc00313fe02a10
@@ -3543,8 +3562,15 @@ aes256_cts_hmac_sha1(pass, salt)
 .DE
 .P
 .B rc4_hmac_md5()
-computes the Kerberos etype 23 base key:
-HMAC-MD5(MD4(UTF16LE(pass)), usage=1).
+computes the Kerberos etype 23 key for one key usage:
+HMAC-MD5(MD4(UTF16LE(pass)), usage), the usage a 32-bit little-endian
+integer, 1 when it is not given.
+KRB5PA23 uses usage 1 (the pre-authentication timestamp) and
+KRB5TGS23 usage 2 (the ticket).
+UTF16LE here is the byte expansion of Note [49].
+The realm, user name, timestamp and service name of those types do not
+enter the key: they are checked when the ticket or timestamp is decrypted,
+which is outside the expression.
 The AES functions compute the string-to-key
 derivation: PBKDF2-SHA1(pass, salt, 4096, keylen).
 These are the password-derived keys used in KRB5PA23,
@@ -3558,6 +3584,7 @@ l l l.
 Function	Args	Example (pass = "password123")
 _
 siphash(pass, key)	2	4e9e3a4211a94859 (key = 00..0f)
+murmur3(pass)	1	43d88d27 (seed 0)
 murmur3(pass, seed)	2	43d88d27 (seed = 0)
 .TE
 .TB "Non-cryptographic hash functions"
@@ -3588,7 +3615,7 @@ cap(x)	1	Capitalize first letter
 cap(x, N)	2	Capitalize letter at position N
 rot13(x)	1	ROT13 substitution cipher
 cut(x, off, len)	3	Extract substring
-pad(x, len, byte)	3	Pad to length with byte
+pad(x, len)	2	Null-pad to length
 trunc(x, len)	2	Truncate to length
 .TE
 .TB "String transform functions"
@@ -3709,11 +3736,11 @@ l l l.
 Function	Args	Description
 _
 domino5(pass)	1	Lotus Domino 5 mixer
-domino6(pass)	1	Lotus Domino 6 (returns ASCII)
+domino6(pass, salt)	2	Lotus Domino 6 (returns ASCII)
 oracle7(user, pass)	2	Oracle 7\(en10 DES chain
 sap_bcode(user, pass)	2	SAP CODVN B (BCODE)
-as400_des(user, pass)	2	IBM AS/400 DES hash
-axcrypt(pass)	1	AxCrypt key-file mixer
+as400_des(pass, user)	2	IBM AS/400 DES hash
+axcrypt(pass, salt, iter)	3	AxCrypt key-file mixer
 racf_encrypt(user, pass)	2	IBM RACF DES hash
 racf_kdfaes(pass, user, hdr, salt)	4	IBM RACF KDFAES
 .TE
@@ -3760,15 +3787,26 @@ is needed only for intermediate values.
 This appendix lists every name that
 .BR convert() ,
 .BR valid() ,
-.B roundtrip()
+.BR roundtrip() ,
+.B encodes()
 and
 .B charsets()
 accept (Section 4).
 It is the registry of hx itself: every name below is accepted, and
 any other is an unknown encoding, token or group (Section 4.3.3).
-Names are case-sensitive and are written in lowercase.
-The registry holds 155 names: 145 charsets, 8 transfer encodings and
-2 aliases.
+A name is read without regard to ASCII case, hyphen, underscore or
+space, so
+.BR CP1252 ,
+.B Cp-1252
+and
+.B cp1252
+are one name (\(lqName Folding and iconv Names\(rq below); the names
+below are written as hx prints them.
+The registry holds 158 names: 148 charsets, 8 transfer encodings and
+2 aliases, and accepts 284 further iconv names.
+A charset name may carry a producer and an edition,
+.IR family @ producer / edition
+(\(lqProducers and Editions\(rq below).
 .P
 The groups column gives the
 .B charsets()
@@ -4025,9 +4063,18 @@ euc_jp|T{
 EUC-JP: JIS X 0208, JIS X 0201 katakana, JIS X 0212
 T}|all, cjk
 iso2022jp|ISO-2022-JP (RFC 1468)|all, cjk
+shift_jis_2004|T{
+Shift_JIS-2004: JIS X 0213:2004 (x0213.org)
+T}|all, cjk
+euc_jis_2004|T{
+EUC-JIS-2004: JIS X 0213:2004 (x0213.org), with C1
+T}|all, cjk
 euc_kr|EUC-KR: KS X 1001|all, cjk
 gb2312|GB 2312 (EUC-CN)|all, cjk
 gb18030|GB 18030-2022|all, cjk
+euctw|T{
+EUC-TW: CNS 11643 planes 1\(en7 and 15, as glibc and libiconv read it
+T}|all, cjk
 euc_jp_c1|T{
 EUC-JP with 0x80\(en0x9F as the C1 controls
 T}|all, cjk
@@ -4127,6 +4174,7 @@ uc|hex case|4.3.1
 nopad|padding|4.3.1
 lenient|decode|4.3.1, 4.4.1
 glyphs|glyph|4.3.1
+ignore|ill-formed source|4.3.1
 lower|premap|4.3.2
 upper|premap|4.3.2
 rev|premap|4.3.2
@@ -4156,14 +4204,4261 @@ lf(CW) n.
 Group|Members
 _
 .TH
-all|144
+all|147
 windows|14
 oem|18
 iso8859|15
 mac|12
 ebcdic|15
-cjk|25
+cjk|28
 unicode|9
 .TE
 .ad
 .TB "charsets() Groups"
+.H 2 "Name Folding and iconv Names"
+.P
+A name is compared with ASCII case folded and the hyphen, the underscore and
+the space dropped.
+The characters
+.BR @ ,
+.BR / ,
+.B #
+and
+.B .
+are kept, so they can separate the parts of a qualified name
+and stand inside a version.
+Two names that fold alike must name one table.
+hx checks this once in every process, over every family name, alias, iconv
+name, producer and edition name, and stops with a message naming the two if
+they do not; the check first proves itself on the pair UTS #22 records as a
+real collision,
+.B iso-ir-9-1
+and
+.BR iso-ir-91 ,
+which fold to one name.
+hx carries neither (they are NATS-DANO and JIS C 6229, which hx has no table
+for), so the collision cannot arise today; a producer that brings both must
+bring them as one table or neither.
+.P
+GNU libiconv's names for a table hx has are accepted too, each meaning hx's
+table of that family.
+A bare name is never refused: where iconv's table of a name differs from
+hx's, the name still means hx's table, and iconv's own is reached as
+.IR family @libiconv/ edition
+once it is measured.
+The third column records what was measured against GNU libiconv 1.17
+(hx-support/iconv_names.py): whether iconv's table of the name is hx's.
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB lB
+lf(CW) lf(CW) l.
+iconv name|hx family|iconv 1.17's table
+_
+.TH
+ANSI_X3.4-1968|ascii|same
+ANSI_X3.4-1986|ascii|same
+CP367|ascii|same
+CSASCII|ascii|same
+IBM367|ascii|same
+ISO-IR-6|ascii|same
+ISO646-US|ascii|same
+ISO_646.IRV:1991|ascii|same
+US|ascii|same
+US-ASCII|ascii|same
+CSIBM1026|cp1026|same
+IBM-1026|cp1026|same
+CCSID01140|cp1140|same
+CP01140|cp1140|same
+CSIBM01140|cp1140|same
+EBCDIC-US-37+EURO|cp1140|same
+IBM-1140|cp1140|same
+IBM01140|cp1140|same
+CCSID01141|cp1141|same
+CP01141|cp1141|same
+CSIBM01141|cp1141|same
+EBCDIC-DE-273+EURO|cp1141|same
+IBM-1141|cp1141|same
+IBM01141|cp1141|same
+CCSID01142|cp1142|same
+CP01142|cp1142|same
+CSIBM01142|cp1142|same
+EBCDIC-DK-277+EURO|cp1142|same
+EBCDIC-NO-277+EURO|cp1142|same
+IBM-1142|cp1142|same
+IBM01142|cp1142|same
+CCSID01143|cp1143|same
+CP01143|cp1143|same
+CSIBM01143|cp1143|same
+EBCDIC-FI-278+EURO|cp1143|same
+EBCDIC-SE-278+EURO|cp1143|same
+IBM-1143|cp1143|same
+IBM01143|cp1143|same
+CCSID01144|cp1144|same
+CP01144|cp1144|same
+CSPC8CODEPAGE1144|cp1144|same
+EBCDIC-IT-280+EURO|cp1144|same
+IBM-1144|cp1144|same
+IBM01144|cp1144|same
+CCSID01145|cp1145|same
+CP01145|cp1145|same
+CSIBM01145|cp1145|same
+EBCDIC-ES-284+EURO|cp1145|same
+IBM-1145|cp1145|same
+IBM01145|cp1145|same
+CCSID01146|cp1146|same
+CP01146|cp1146|same
+CSPC8CODEPAGE1146|cp1146|same
+EBCDIC-GB-285+EURO|cp1146|same
+IBM-1146|cp1146|same
+IBM01146|cp1146|same
+CCSID01147|cp1147|same
+CP01147|cp1147|same
+CSIBM01147|cp1147|same
+EBCDIC-FR-297+EURO|cp1147|same
+IBM-1147|cp1147|same
+IBM01147|cp1147|same
+CCSID01148|cp1148|same
+CP01148|cp1148|same
+CSIBM01148|cp1148|same
+EBCDIC-INTERNATIONAL-500+EURO|cp1148|same
+IBM-1148|cp1148|same
+IBM01148|cp1148|same
+CCSID01149|cp1149|same
+CP01149|cp1149|same
+CSIBM01149|cp1149|same
+EBCDIC-IS-871+EURO|cp1149|same
+IBM-1149|cp1149|same
+IBM01149|cp1149|same
+MS-EE|cp1250|same
+WINDOWS-1250|cp1250|same
+MS-CYRL|cp1251|same
+WINDOWS-1251|cp1251|same
+MS-ANSI|cp1252|same
+WINDOWS-1252|cp1252|same
+MS-GREEK|cp1253|same
+WINDOWS-1253|cp1253|same
+MS-TURK|cp1254|same
+WINDOWS-1254|cp1254|same
+MS-HEBR|cp1255|same
+WINDOWS-1255|cp1255|same
+MS-ARAB|cp1256|same
+WINDOWS-1256|cp1256|same
+WINBALTRIM|cp1257|same
+WINDOWS-1257|cp1257|same
+WINDOWS-1258|cp1258|same
+CP037|cp37|same
+CSIBM037|cp37|same
+EBCDIC-CP-CA|cp37|same
+EBCDIC-CP-NL|cp37|same
+EBCDIC-CP-US|cp37|same
+EBCDIC-CP-WT|cp37|same
+IBM-037|cp37|same
+437|cp437|same
+CSPC8CODEPAGE437|cp437|same
+IBM437|cp437|same
+CSIBM500|cp500|same
+EBCDIC-CP-BE|cp500|same
+EBCDIC-CP-CH|cp500|same
+IBM-500|cp500|same
+CSPC775BALTIC|cp775|same
+IBM775|cp775|same
+850|cp850|same
+CSPC850MULTILINGUAL|cp850|same
+IBM850|cp850|same
+852|cp852|same
+CSPCP852|cp852|same
+IBM852|cp852|same
+855|cp855|same
+CSIBM855|cp855|same
+IBM855|cp855|same
+857|cp857|same
+CSIBM857|cp857|same
+IBM857|cp857|same
+860|cp860|same
+CSIBM860|cp860|same
+IBM860|cp860|same
+861|cp861|same
+CP-IS|cp861|same
+CSIBM861|cp861|same
+IBM861|cp861|same
+862|cp862|same
+CSPC862LATINHEBREW|cp862|same
+IBM862|cp862|same
+863|cp863|same
+CSIBM863|cp863|same
+IBM863|cp863|same
+865|cp865|same
+CSIBM865|cp865|same
+IBM865|cp865|same
+866|cp866|same
+CSIBM866|cp866|same
+IBM866|cp866|same
+869|cp869|same
+CP-GR|cp869|same
+CSIBM869|cp869|same
+IBM869|cp869|same
+WINDOWS-874|cp874|same
+EBCDIC-GREEK|cp875|same
+IBM-875|cp875|same
+CSEUCKR|euc_kr|same
+CSHPROMAN8|hp_roman8|same
+R8|hp_roman8|same
+ROMAN8|hp_roman8|same
+CSISO2022JP|iso2022jp|same
+CSISOLATIN6|iso8859_10|same
+ISO-IR-157|iso8859_10|same
+ISO_8859-10:1992|iso8859_10|same
+L6|iso8859_10|same
+LATIN6|iso8859_10|same
+ISO-IR-179|iso8859_13|same
+L7|iso8859_13|same
+LATIN7|iso8859_13|same
+ISO-CELTIC|iso8859_14|same
+ISO-IR-199|iso8859_14|same
+ISO_8859-14:1998|iso8859_14|same
+L8|iso8859_14|same
+LATIN8|iso8859_14|same
+ISO-IR-203|iso8859_15|same
+ISO_8859-15:1998|iso8859_15|same
+LATIN-9|iso8859_15|same
+ISO-IR-226|iso8859_16|same
+ISO_8859-16:2001|iso8859_16|same
+L10|iso8859_16|same
+LATIN10|iso8859_16|same
+CSISOLATIN2|iso8859_2|same
+ISO-IR-101|iso8859_2|same
+ISO_8859-2:1987|iso8859_2|same
+L2|iso8859_2|same
+LATIN2|iso8859_2|same
+CSISOLATIN3|iso8859_3|same
+ISO-IR-109|iso8859_3|same
+ISO_8859-3:1988|iso8859_3|same
+L3|iso8859_3|same
+LATIN3|iso8859_3|same
+CSISOLATIN4|iso8859_4|same
+ISO-IR-110|iso8859_4|same
+ISO_8859-4:1988|iso8859_4|same
+L4|iso8859_4|same
+LATIN4|iso8859_4|same
+CSISOLATINCYRILLIC|iso8859_5|same
+CYRILLIC|iso8859_5|same
+ISO-IR-144|iso8859_5|same
+ISO_8859-5:1988|iso8859_5|same
+ARABIC|iso8859_6|same
+ASMO-708|iso8859_6|same
+CSISOLATINARABIC|iso8859_6|same
+ECMA-114|iso8859_6|same
+ISO-IR-127|iso8859_6|same
+ISO_8859-6:1987|iso8859_6|same
+CSISOLATINGREEK|iso8859_7|same
+ECMA-118|iso8859_7|same
+ELOT_928|iso8859_7|same
+GREEK|iso8859_7|same
+GREEK8|iso8859_7|same
+ISO-IR-126|iso8859_7|same
+ISO_8859-7:1987|iso8859_7|same
+ISO_8859-7:2003|iso8859_7|same
+CSISOLATINHEBREW|iso8859_8|same
+HEBREW|iso8859_8|same
+ISO-IR-138|iso8859_8|same
+ISO_8859-8:1988|iso8859_8|same
+CSISOLATIN5|iso8859_9|same
+ISO-IR-148|iso8859_9|same
+ISO_8859-9:1989|iso8859_9|same
+L5|iso8859_9|same
+LATIN5|iso8859_9|same
+CSHALFWIDTHKATAKANA|jis_x0201|same
+JISX0201-1976|jis_x0201|same
+X0201|jis_x0201|same
+CSKOI8R|koi8r|same
+CSKZ1048|kz1048|same
+RK1048|kz1048|same
+STRK1048-2002|kz1048|same
+CP819|latin1|same
+CSISOLATIN1|latin1|same
+IBM819|latin1|same
+ISO-8859-1|latin1|same
+ISO-IR-100|latin1|same
+ISO_8859-1:1987|latin1|same
+L1|latin1|same
+MACCENTRALEUROPE|mac_centeuro|same
+CSUNICODE11UTF7|utf7|same
+UNICODE-1-1-UTF-7|utf7|same
+CSVISCII|viscii|same
+VISCII1.1-1|viscii|same
+CP1047|cp1047|differs
+CSIBM1047|cp1047|differs
+IBM-1047|cp1047|differs
+CP1361|cp1361|differs
+JOHAB|cp1361|differs
+CP864|cp864|differs
+CSIBM864|cp864|differs
+IBM864|cp864|differs
+CP932|cp932|differs
+CP936|cp936|differs
+GBK|cp936|differs
+MS936|cp936|differs
+WINDOWS-936|cp936|differs
+CP949|cp949|differs
+UHC|cp949|differs
+BIG-5|cp950|differs
+BIG-FIVE|cp950|differs
+CN-BIG5|cp950|differs
+CP950|cp950|differs
+CSBIG5|cp950|differs
+CSEUCPKDFMTJAPANESE|euc_jp|differs
+EUC-JP|euc_jp|differs
+EXTENDED_UNIX_CODE_PACKED_FORMAT_FOR_JAPANESE|euc_jp|differs
+EUC-JIS-2004|euc_jis_2004|differs
+EUC-JISX0213|euc_jis_2004|differs
+CSEUCTW|euctw|differs
+EUC-TW|euctw|differs
+GB18030|gb18030|differs
+CN-GB|gb2312|differs
+CSGB2312|gb2312|differs
+EUC-CN|gb2312|differs
+GB2312|gb2312|differs
+MACARABIC|mac_arabic|differs
+MACCROATIAN|mac_croatian|differs
+MACCYRILLIC|mac_cyrillic|differs
+MACGREEK|mac_greek|differs
+MACHEBREW|mac_hebrew|differs
+MACICELAND|mac_icelandic|differs
+CSMACINTOSH|mac_roman|differs
+MAC|mac_roman|differs
+MACINTOSH|mac_roman|differs
+MACROMAN|mac_roman|differs
+MACROMANIA|mac_romanian|differs
+MACTHAI|mac_thai|differs
+MACTURKISH|mac_turkish|differs
+CSSHIFTJIS|shift_jis|differs
+MS_KANJI|shift_jis|differs
+SHIFT-JIS|shift_jis|differs
+SJIS|shift_jis|differs
+SHIFT_JIS-2004|shift_jis_2004|differs
+SHIFT_JISX0213|shift_jis_2004|differs
+UTF-16|utf16|differs
+UTF-32|utf32|differs
+.TE
+.ad
+.S P
+.TB "iconv Names"
+.H 2 "Producers and Editions"
+.P
+The bytes a password becomes depend on three things: the
+.I family
+(the charset name, such as
+.BR cp932 ),
+the
+.I producer
+(the software that converted it, such as Windows or GNU libiconv) and the
+producer's
+.I edition
+(Windows 95 and Windows 10 are two).
+A charset name may name all three:
+.DS I
+.I family
+[\fB@\fP\fIproducer\fP [\fB/\fP\fIedition\fP]]
+.I family\fB#\fPfingerprint
+.DE
+.P
+Each part is folded as a name is, and
+.B @
+and
+.B /
+separate them; neither appears in any iconv, ICU, Java, Python or WHATWG
+name.
+The name resolves to one table:
+.BL
+.LI
+A family alone is hx's own table of the family, its default.
+For a
+.B cp\fINNN\fP
+page that is the Windows 10 table, and
+.IB family @windows/10
+is the same program.
+.LI
+.IB family @ producer / edition
+is that edition's table.
+The edition is its name, one of its aliases, or a version: a dotted number
+that lies wholly inside one edition's range.
+Thus
+.B cp1252@windows/8.1
+and
+.B cp1252@windows/6.2
+are the 7 edition, and
+.B cp1252@windows/10.0.26300
+the 10 edition;
+.BR cp1252@windows/10.0 ,
+an alias, means Windows 10 or later, the 10 edition.
+A version inside no range is a compile error that lists the ranges.
+.LI
+.IB family @ producer
+without an edition resolves only when every edition of the producer that
+has the family has the same table for it; otherwise it is a compile error
+that lists the editions.
+It never means the latest edition.
+.LI
+.IB family @std
+is hx's reading of a published standard's table (a standard single-byte or
+multi-byte table, or a Unicode form); a
+.B cp\fINNN\fP
+page is Windows' table and is not
+.BR @std .
+.LI
+.IB family # hex
+names the table whose fingerprint begins with those 8 to 64 hexadecimal
+digits.
+A program that names an edition's table stores it this way, and the
+bytecode listing
+.RB ( "hx \-b" )
+shows it, followed by every
+.IB producer / edition
+that has the table.
+.LE
+.P
+A token is applied after the table is chosen.
+An edition does only what was measured of it: where it cannot honour a
+token, that is a compile error naming the token that would work, never a
+silent substitute.
+Windows 95 rejects
+.BR WC_NO_BEST_FIT_CHARS ,
+so an encode into a
+.B @windows/95
+table needs
+.BR "\(dqbestfit\(dq" ;
+the
+.B glyphs
+token and the
+.B upper_oem
+premap, measured on Windows 10 and 11 and on Windows 11 alone, do not
+apply to an edition's table.
+.P
+Every table has a fingerprint: SHA-256 over its canonical dump, version 1,
+the table exactly as hx executes it (hx-support/gen/gen_hx_tables.py,
+.BR fingerprint() ).
+Two editions with the same fingerprint for a page are one table with two
+names: the 7 and 8.1 builds, and the 10, 11 and 11 IoT builds, give the same
+table on every page, and are one edition each.
+The instruction holds the table's variant number, 0 for hx's own table, so
+every program written before editions existed is unchanged, byte for byte
+and in its stable shared id.
+.P
+The producers are a fixed list.
+\fBapple\fP, \fBcitrus\fP, \fBglibc\fP, \fBicu\fP, \fBjava\fP, \fBlibiconv\fP, \fBmusl\fP, \fBmysql\fP, \fBoracle\fP, \fBphp\fP, \fBpostgresql\fP, \fBpython\fP, \fBsolaris\fP, \fBwhatwg\fP, \fBwindows\fP have measured editions in this version; a name with another producer is a
+compile error saying it has no measured tables yet.
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) l.
+Producer|In this version
+_
+.TH
+windows|measured editions below
+libiconv|measured editions below
+citrus|measured editions below
+glibc|measured editions below
+musl|measured editions below
+icu|measured editions below
+java|measured editions below
+python|measured editions below
+whatwg|measured editions below
+php|measured editions below
+oracle|measured editions below
+mysql|measured editions below
+postgresql|measured editions below
+apple|measured editions below
+solaris|measured editions below
+ibm|reserved; not yet measured
+std|T{
+hx's reading of the published standard
+T}
+.TE
+.ad
+.TB "Producers"
+.P
+Each edition was measured from the producer itself, never copied from a
+document.
+The Windows dumps were written by hx-support/wincpdump.c, a program calling
+only kernel32's
+.B MultiByteToWideChar
+and
+.BR WideCharToMultiByte ,
+over every single byte and every lead byte with each of the 256 trail bytes,
+decoded with the default flags and with
+.BR MB_ERR_INVALID_CHARS ,
+and every BMP scalar and every 97th supplementary scalar, encoded with the
+default flags (best fit) and with
+.BR WC_NO_BEST_FIT_CHARS .
+The 11 build was dumped the same way from Python ctypes.
+The dumps are kept compressed under hx-support/dumps/windows/, one directory
+per build, and hx-support/tablecmp.py proves that every table hx builds
+reproduces its dump exactly: default decode,
+.B null
+decode, best-fit encode and strict encode, on every line.
+.P
+The other producers were measured with hx-support/cpdump.py, run in the
+producer itself: GNU libiconv, the GNU C library, musl, Citrus (FreeBSD
+and macOS 14 and later) and Solaris through
+.BR iconv (3);
+ICU through its converters; Java through
+.BR java.nio.charset ;
+Python through its codecs; and the WHATWG Encoding Standard as its decoders
+and encoders over its index files.
+The GNU C library was measured in the releases Ubuntu shipped: 2.15 (i686),
+2.19, 2.23, 2.27 (x86_64 and i686), 2.30, 2.31 (ppc64le), 2.35, 2.39 and
+2.42; FreeBSD's Citrus in 10.3, a 12.2-STABLE snapshot, 13.2 and 14.0.
+macOS was measured on x86_64 in 10.7.3, 10.8.2, 10.9.4, 10.10.5, 10.11.6,
+10.12.6, 10.14.4, 10.15.7, 11.7.11, 12.7.6, 13.7.8, 15.8.3 and 15.8.4, each
+dumped twice, besides 10.13.6, 14.8.9 and 26.6.2 (arm64): Apple's Core
+Foundation in every one; its C library's iconv, which before macOS 14 is
+Apple's own build of GNU libiconv
+.RB ( libiconv/macos10.7 ,
+whose dumps differ from GNU libiconv 1.11 only in CP10000 and Mac OS Roman
+and are identical in every release measured) and from 14 is Citrus.
+10.14.4 is build 18E2034, which Apple's software catalog installed in place
+of the 10.14.6 installer's own payload.
+Each dump holds every single byte, every lead byte with each trail byte, the
+EUC 0x8F three-byte codes, a sample of the GB 18030 four-byte codes and every
+Unicode scalar value, decoded and encoded with no options
+.RI ( strict )
+and, where the producer has them, leniently and with best fit or
+transliteration.
+A second, four-byte dump holds the strict decode of every input of GB 18030's
+four-byte shape, (81\-FE)(30\-39)(81\-FE)(30\-39), 1,587,600 of them, for
+GB 18030 in every producer and edition that has it, for the families the
+Encoding Standard decodes with its gb18030 decoder, and for CP936, GBK and
+CP949 in the iconv producers, Python and ICU; hx takes every four-byte decode
+from it, never from the sample, and hx-support/editions/ptcmp.py compares
+every one of those inputs with hx's table.
+A third, three-byte dump does the same for every 0x8F xx yy, 65,536 inputs,
+for EUC-JP, EUC-KR and GB2312 in every producer but musl, and for
+EUC-JIS-2004 in GNU libiconv, Python, PHP, PostgreSQL, Solaris and Citrus
+on FreeBSD 14.0 and on macOS 14, 15 and 26.
+For EUC-TW a four-byte dump holds every 0x8E A1\-B0 xx yy, each of them
+cut short by its last byte, and 0x8E before each byte that names no
+plane, 1,052,912 inputs, decoded strictly and leniently; for
+EUC-JIS-2004 and Shift_JIS-2004 a pair dump holds the 25 JIS X 0213
+sequences of two code points, each encoded as one string, and their 25
+codes decoded.
+hx takes the four-byte codes and the pair encodes from them, an EUC-TW
+table with no four-byte dump and a JIS X 0213 table with no pair dump are
+not carried, and ptcmp compares every one of their lines with hx's table.
+The builds of one edition gave identical strict fields in every family.
+.P
+hx carries each producer edition's strict tables and, where they were
+measured, its lenient decode and its best fit.
+Tables equal in their strict fields but different in those are separate
+tables.
+The lenient decode follows a model of local error recovery, fitted to every
+dumped field and checked against it: a valid code decodes as in the strict
+table unless the dumps measured otherwise, and at a refused sequence the
+producer either stops or skips that sequence and goes on.
+With no token a producer edition does what the producer does by default:
+Java, ICU, Oracle, PHP and MySQL decode leniently; Oracle, PHP and MySQL
+substitute when they encode; everything else is strict.
+.B keep
+asks for the measured lenient decode and
+.B bestfit
+for the measured best fit (//TRANSLIT for libiconv, glibc and Citrus, the
+fallback for ICU, lossByte 63 for Apple, the substitute for Oracle, PHP and
+MySQL).
+glibc's //TRANSLIT follows the locale; it was measured under LC_ALL=C, and
+under another locale glibc may write other substitutes.
+Either token is a compile error where nothing was measured: no best fit for
+Java, Python, musl, WHATWG, PostgreSQL or Solaris, and no lenient decode for
+musl, WHATWG, Apple, PostgreSQL, Solaris or libiconv 1.7.
+A
+.B charsets()
+loop leaves out a table that lacks the field it asks for (below).
+A field on which the builds of one edition disagree is null.
+macOS, in every release measured from 10.7.3 to 15.8.4 (Core Foundation
+on 10.13.6 and 14.8.9 once), and every glibc edition were measured twice on
+one host, and the
+fields on which the two runs disagree, whose lenient output is unset
+memory, are null, as are those on which two glibc releases of one edition
+(2.19 and 2.23, 2.39 and 2.42) disagree: the 4,080 lead and invalid-trail
+inputs of cp932 and shift_jis in macOS 14 and 15 (Citrus), cp949 A2E8 in every glibc
+edition but 2.30, and the euc_kr inputs ending in a lone FE in glibc 2.15,
+2.19, 2.23 and 2.30.
+glibc 2.30's two runs agree on cp949 A2E8, 68 code points, more than a
+lenient field holds, so its cp949 carries no lenient decode.
+glibc 2.15's EUC-KR crashed (SIGSEGV) under //IGNORE on FE and on 80 FE in
+the first run only; a crashed field is refused, and the second run's
+differs from it, so both are null.
+Under the strict conversion
+.RB ( null ,
+.BR fail ,
+or no token for a strict producer) an input the producer refuses makes the
+result null, never U+FFFD or the byte kept.
+Encoding: where the producer writes one substitute for most of what it
+cannot map (musl's
+.BR * ,
+the
+.B ?
+of FreeBSD's Citrus and of Solaris), that substitute is the table's default character,
+as Windows' is; a character the producer refuses or writes only as that
+substitute is unmappable, written as that default character or null under
+.BR fail ;
+where the producer has no such substitute it refuses, and the result is
+null: hx writes no substitute the producer did not, and a
+.B charsets()
+loop emits nothing for that table.
+A substitute the producer writes for one character alone (macOS Citrus
+transliterates many characters it has no code for) is measured output and is
+kept as the character's encoding.
+A field where the producer crashed, or wrote bytes that are not UTF-8, is
+refused.
+.P
+FreeBSD's Citrus decodes every four-byte input of GB 18030's shape as
+.B ?
+(U+003F) in CP936, GBK and CP949, whatever the bytes, and reports success;
+an input ending inside one is refused.
+This is a FreeBSD bug, measured over all 1,587,600 inputs and read from the
+FreeBSD 13.2 source: the three run through the GBK2K module with
+.B VARIABLE
+"2byte" (share/i18n/esdb/CP/CP936.src, CP949.src, GB/GBK.src), which should
+limit them to two bytes, but the module tests it with
+.B MATCH ("2byte", ...)
+(lib/libiconv_modules/GBK2K/citrus_gbk2k.c:397), and MATCH
+(lib/libc/iconv/citrus_module.h:36) compares with its argument stringized,
+the seven characters
+.B \(dq2byte\(dq
+with the quotes, which never match.
+The module then reads lead, 30\-39, lead, 30\-39 as one character
+(_citrus_GBK2K_mbrtowc_priv, citrus_gbk2k.c:153) in charset 3
+(citrus_gbk2k.c:322), which none of the three defines, and iconv_std writes
+the
+.B INVALID
+character
+.B ?
+for it (citrus_iconv_std.c:313, :547).
+The FreeBSD editions' cp936, gbk and cp949 do the same (freebsd13.2, which
+FreeBSD 10.3 and the 12.2-STABLE snapshot share, and freebsd14.0); macOS's
+Citrus refuses these inputs.
+.P
+Citrus, on FreeBSD and macOS, likewise reads 0x8F and any two bytes as one
+EUC character: its EUC module takes a character's length from the first
+byte alone and masks the bytes that follow into the code set
+(lib/libiconv_modules/EUC/citrus_euc.c:229, :259).
+In EUC-JP the masked value can be a JIS X 0212 code, so
+.B 8F\0222F
+decodes as U+02D8, like
+.BR 8F\0A2AF ;
+FreeBSD's EUC-KR and GB2312 (EUC-CN) have no code set 3 and decode all
+65,536 as
+.BR ? ,
+where macOS refuses them.
+The editions do the same.
+A PHP release before 8.1 writes nothing for input that ends inside a
+multibyte character: a lone lead byte, or a GB\~18030 four-byte code cut
+short after a first byte that begins one (81\-84 or 90\-E3); from 8.1
+such input is refused, and PHP's default call, which substitutes, writes
+.B ?
+for the incomplete character.
+The PHP editions do the same: under
+.B null
+an 8.1 edition gives null, and with no token it writes
+.BR ? .
+.P
+MySQL was measured with hx-support/mysqlcsdump.py through the server's
+.BR CONVERT() ,
+on Oracle's generic Linux x86_64 binary tarballs, every release line from
+5.0 to 9.7.
+A strict field is null where MySQL refused the input: the lexer's warning
+1300, or the column store's 1366 or 1265.
+The lexer raises no 1300 on string literals in 5.1 to 5.5.45, 5.6.2 to
+5.6.26 and 5.7.1 to 5.7.7, so there GB2312 A1\~21 decodes as U+3000.
+Each change between editions was traced to two consecutive releases, both
+measured.
+A release before 5.0.37 raises no warning for an incomplete trailing
+character, so it cannot be measured.
+The edition mysql/5.0.51a names the 5.0.51a build; as a version, 5.0.51
+resolves to it.
+.P
+PostgreSQL was measured with hx-support/pgcsdump.py in a UTF8 database,
+on builds from the official source tarballs: the first and last release of
+every line from 8.3 to 18, and 19.0.
+Decode is
+.B convert_from()
+and encode
+.BR convert_to() ;
+.B convert()
+and the client_encoding conversion gave the same result on every input
+measured.
+PostgreSQL refuses what it cannot convert, with SQLSTATE 22021 or 22P05,
+and has no lenient decode or best fit, so a refused field is null.
+Each change between editions was traced to two consecutive releases, both
+measured: 8.4.0 adds Big5 F9D6\-F9DC, the euro sign, the registered sign
+and U+327E in EUC-KR and JOHAB, 189 UHC codes, and KOI8-U; 9.5.0 adds
+GB\~18030's four-byte codes for U+10000\-U+10FFFF; 19.0 follows
+GB\~18030-2022.
+A release before 8.3 has no
+.BR convert_from() ,
+and its
+.B convert()
+returns text, so it is not carried.
+PostgreSQL's SJIS is its shift_jis and its cp932, BIG5 its big5 and cp950,
+GBK its gbk and cp936, and UHC its cp949; SQL_ASCII and MULE_INTERNAL have
+no conversion table.
+.P
+Solaris was measured on Solaris 10 9/10 (i386) with hx-support/cpdump.py in
+its oracle mode: the system has no Python 3, so each conversion ran in
+hx-support/iconv_oracle.c, built on Solaris and linked to its C library,
+reached through hx-support/hxoracle.py and hxserve.py.
+The oracle path gave dumps byte-identical to cpdump.py's own path on
+FreeBSD 14.0, in every main, four-byte and three-byte dump.
+Solaris's
+.B iconv_open
+refuses //IGNORE and //TRANSLIT, so Solaris is strict: it has no lenient
+decode and no best fit.
+Its strict encode writes
+.B ?
+for a character it cannot map and reports no error, as FreeBSD's Citrus
+does, so
+.B ?
+is the table's default character.
+A family Solaris 10 cannot convert to or from UTF-8 is not carried.
+.P
+The Unicode forms (UTF-8, UTF-16, UTF-32, CESU-8, UTF-7, each producer's
+byte-order-mark behaviour) are not tables and are not carried as editions;
+hx's own Unicode forms are the standard's.
+ISO-2022-JP is stateful and is not carried either.
+A producer table's fingerprint covers every input it was measured on.
+For a table with only its main dump it is the dump's strict fingerprint:
+SHA-256 over the first three fields of each line of the dump
+(hx-support/dumps/README.md), the table exactly as measured.
+For a table that also has full-space dumps (GB\~18030 four-byte, or every
+8F\~xx\~yy) it is SHA-256 over that strict fingerprint and the SHA-256 of
+each full-space dump's body, so two tables that agree on one and two bytes
+but not on four, as PHP's GB18030 before and after its 5.5.24 fix do, have
+two fingerprints.
+Where a family's strict table equals hx's own standard table, the edition
+has hx's own table (shown as
+.B hx
+below), and adds no bytes; tables equal across editions or producers are
+one table.
+.P
+Every edition below was measured on 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17.
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB lB lB
+lf(CW) lw(1.6i) lw(1.0i) lw(1.2i).
+Edition|Versions and aliases|Builds measured|Note
+_
+.TH
+apple/macos10.7|T{
+by name only; also macos-10.7.3-x86_64
+T}|T{
+Mac OS X 10.7.3 (11D50, x86_64; a third-party install with Apple's system frameworks, in a VirtualBox guest), CoreFoundation.framework, run twice
+T}|T{
+by name only; only 10.7.3 measured
+T}
+apple/macos10.8|T{
+by name only; also macos10.9, macos10.10, macos-10.8.2-x86_64, macos-10.9.4-x86_64, macos-10.10.5-x86_64
+T}|T{
+OS X 10.8.2 (12C54; a third-party install with Apple's system frameworks), 10.9.4 (13E28) and 10.10.5 (14F27), x86_64, each in a VirtualBox guest, CoreFoundation.framework, each run twice
+T}|T{
+by name only; 10.8.2, 10.9.4 and 10.10.5 give identical dumps in every family; other releases not measured
+T}
+apple/macos10.11|T{
+by name only; also macos10.12, macos-10.11.6-x86_64, macos-10.12.6-x86_64
+T}|T{
+OS X 10.11.6 (15G31) and macOS 10.12.6 (16G29), x86_64, each in a VirtualBox guest, CoreFoundation.framework, each run twice
+T}|T{
+by name only; 10.11.6 and 10.12.6 give identical dumps in every family; other releases not measured
+T}
+apple/macos10.13|T{
+by name only; also macos10.14, macos-10.13.6-x86_64, macos-10.14.4-x86_64
+T}|T{
+macOS 10.13.6 (x86_64) and 10.14.4 (18E2034, x86_64, in a VirtualBox guest, run twice), CoreFoundation.framework
+T}|T{
+by name only; 10.13.6 and 10.14.4 give identical dumps in every family; 10.14.4 is the build Apple's software catalog installed in place of the 10.14.6 installer's own payload, and 10.14.6 was not measured; other releases not measured
+T}
+apple/macos10.15|T{
+by name only; also macos11, macos-10.15.7-x86_64, macos-11.7.11-x86_64
+T}|T{
+macOS 10.15.7 (19H15) and 11.7.11 (20G1443), x86_64, each in a VirtualBox guest, CoreFoundation.framework, each run twice
+T}|T{
+by name only; 10.15.7 and 11.7.11 give identical dumps in every family; other releases not measured
+T}
+apple/macos12|T{
+by name only; also macos-12.7.6-x86_64
+T}|T{
+macOS 12.7.6 (21H1320, x86_64, in a VirtualBox guest), CoreFoundation.framework, run twice
+T}|T{
+by name only; only 12.7.6 measured
+T}
+apple/macos13|T{
+by name only; also macos-13.7.8-x86_64
+T}|T{
+macOS 13.7.8 (22H730, x86_64, in a VirtualBox guest), CoreFoundation.framework, run twice
+T}|T{
+by name only; only 13.7.8 measured
+T}
+apple/macos14|T{
+by name only; also macos15, macos-14.8.9-x86_64, macos-15.8.3-x86_64, macos-15.8.4-x86_64
+T}|T{
+macOS 14.8.9 (x86_64), 15.8.3 (24H241, x86_64, a Mac measured with the mackit kit, run twice) and 15.8.4 (24H326, x86_64, in a VirtualBox guest, run twice), CoreFoundation.framework
+T}|T{
+by name only; 14.8.9, 15.8.3 and 15.8.4 give identical dumps in every family; other releases not measured
+T}
+apple/macos26|T{
+by name only; also macos-26.6.2-arm64
+T}|T{
+macOS 26.6.2 (arm64), CoreFoundation.framework
+T}|T{
+by name only; only 26.6.2 measured; it differs from macos14 in seven DOS code pages (cp855, cp860, cp862-cp865, cp869), which read as in macos12; its x86_64 slice, run under Rosetta 2, reads identically in every family checked (cp437, cp855, cp860, cp862-cp865, cp869, gb18030 with its four-byte dump, utf16le, utf32)
+T}
+citrus/freebsd13.2|T{
+by name only; also freebsd-13.2-RELEASE-p1-amd64, freebsd10.3, freebsd-10.3-RELEASE-amd64, freebsd-12.2-STABLE-20210812-r370301-amd64
+T}|T{
+FreeBSD 13.2-RELEASE-p1 (amd64), 10.3-RELEASE (amd64, run twice) and the 12.2-STABLE snapshot r370301 of 2021-08-12 (amd64, run twice), libc iconv
+T}|T{
+by name only; 10.3-RELEASE and the 12.2-STABLE snapshot give dumps identical to 13.2's in every family and field; other FreeBSD releases not measured
+T}
+citrus/freebsd14.0|T{
+by name only; also freebsd-14.0-RELEASE-amd64
+T}|T{
+FreeBSD 14.0-RELEASE (amd64), libc iconv, run twice on the same host
+T}|T{
+by name only; the strict tables of freebsd13.2, but the //IGNORE lenient decode differs in 16 families; other FreeBSD releases not measured
+T}
+citrus/macos14|T{
+by name only; also macos-14.8.9-x86_64
+T}|T{
+macOS 14.8.9 (x86_64), /usr/lib/libiconv.2.dylib, run twice on the same host
+T}|T{
+by name only; only 14.8.9 measured; macOS before 14 shipped Apple's build of GNU libiconv (libiconv/macos10.7), not Citrus
+T}
+citrus/macos15|T{
+by name only; also macos-15.8.3-x86_64, macos-15.8.4-x86_64
+T}|T{
+macOS 15.8.3 (24H241, x86_64, a Mac measured with the mackit kit) and 15.8.4 (24H326, x86_64, in a VirtualBox guest), /usr/lib/libiconv.2.dylib, each run twice
+T}|T{
+by name only; 15.8.3 and 15.8.4 give identical dumps in every family; the strict tables of macos14 and macos26, but the //IGNORE lenient decode differs from macos14 in 16 families and from macos26 in cp932, shift_jis, shift_jis_2004 and utf7; UTF-7 under //IGNORE crashes (SIGSEGV) on +AAA in every run; other releases not measured
+T}
+citrus/macos26|T{
+by name only; also macos-26.6.2-arm64
+T}|T{
+macOS 26.6.2 (arm64), /usr/lib/libiconv.2.dylib
+T}|T{
+by name only; only 26.6.2 measured
+T}
+glibc/2.15|T{
+2.15; also 2.15-i686
+T}|T{
+2.15 (Ubuntu 12.04.1 EGLIBC 2.15-0ubuntu10, i686)
+T}|T{
+only the i686 build measured; versions before 2.15 and between 2.15 and 2.19 not measured
+T}
+glibc/2.19|T{
+2.19 to 2.23; also 2.19-x86_64, 2.23-x86_64
+T}|T{
+2.19 (Ubuntu 14.04 EGLIBC, x86_64), 2.23 (Ubuntu 16.04.2, GLIBC 2.23-0ubuntu5, x86_64)
+T}|T{
+2.23 gives the same tables as 2.19 in every family (their dumps differ only in CP949 A2E8 and the EUC-KR lone-FE lenient fields, which are null); versions between 2.19 and 2.23 assumed to read as they do; versions between 2.23 and 2.27 not measured
+T}
+glibc/2.27|T{
+2.27; also 2.27-x86_64
+T}|T{
+2.27 (Ubuntu 18.04, x86_64)
+T}|T{
+versions between 2.27 and 2.30 not measured
+T}
+glibc/2.27-i686|by name only|T{
+2.27 (Ubuntu 18.04, i686)
+T}|T{
+by name only: the version 2.27 is the x86_64 build; hx's tables for the two are the same in every family (their dumps differ only in CP949 A2E8, which is null)
+T}
+glibc/2.30|T{
+2.30; also 2.30-x86_64
+T}|T{
+2.30 (Ubuntu 19.10, GLIBC 2.30-0ubuntu2, x86_64)
+T}|T{
+the strict tables of 2.27, the best fit grows (//TRANSLIT); versions between 2.30 and 2.31 not measured
+T}
+glibc/2.31|T{
+2.31; also 2.31-ppc64le
+T}|T{
+2.31 (Ubuntu 20.04, ppc64le)
+T}|T{
+versions between 2.31 and 2.35 not measured
+T}
+glibc/2.35|T{
+2.35; also 2.35-x86_64
+T}|T{
+2.35 (Ubuntu 22.04, x86_64)
+T}|T{
+versions between 2.35 and 2.39 not measured
+T}
+glibc/2.39|T{
+2.39 to 2.42; also 2.39-x86_64, 2.42-x86_64
+T}|T{
+2.39 (Ubuntu 24.04.4, GLIBC 2.39-0ubuntu8.7, x86_64), 2.42 (Ubuntu 25.10, GLIBC 2.42-0ubuntu3, x86_64)
+T}|T{
+2.42 gives the same tables as 2.39 in every family (their dumps differ only in CP949 A2E8, which is null); versions between 2.39 and 2.42 assumed to read as they do; versions after 2.42 not measured
+T}
+icu/macos14|T{
+by name only; also macos-14.8.9-icucore
+T}|T{
+macOS 14.8.9 libicucore (Apple's ICU 74.1)
+T}|T{
+by name only: Apple's build, not upstream 74.1
+T}
+icu/74.2|T{
+74.2 to 78.3; also 78.3, 74.2-macports, 78.3-homebrew
+T}|T{
+74.2 (MacPorts), 78.3 (Homebrew), macOS 14 x86_64
+T}|T{
+75, 76 and 77 lie between two identical builds and were not measured; versions after 78.3 not measured
+T}
+java/1.8.0_362|T{
+by name only; also 1.8.0_362-i386
+T}|T{
+1.8.0_362 (Ubuntu 18.04, i386)
+T}|T{
+by name only; other Java 8 updates not measured
+T}
+java/9.0.4|9.0.4|T{
+9.0.4 (macOS 14, x86_64)
+T}|T{
+versions between 9.0.4 and 10.0.2 not measured
+T}
+java/10.0.2|T{
+10.0.2 to 11.0.2; also 11.0.2
+T}|T{
+10.0.2, 11.0.2 (macOS 14, x86_64)
+T}|T{
+versions between 11.0.2 and 11.0.19 not measured
+T}
+java/11.0.19|T{
+11.0.19; also 11.0.19-i386
+T}|T{
+11.0.19 (Ubuntu 18.04, i386)
+T}|T{
+versions between 11.0.19 and 11.0.25 not measured
+T}
+java/11.0.25|11.0.25|T{
+11.0.25 (MacPorts, macOS 14, x86_64)
+T}|T{
+versions between 11.0.25 and 12.0.2 not measured
+T}
+java/12.0.2|12.0.2|T{
+12.0.2 (macOS 14, x86_64)
+T}|T{
+versions between 12.0.2 and 13.0.2 not measured
+T}
+java/13.0.2|T{
+13.0.2 to 14.0.2; also 14.0.2
+T}|T{
+13.0.2, 14.0.2 (macOS 14, x86_64)
+T}|T{
+versions between 14.0.2 and 15.0.2 not measured
+T}
+java/15.0.2|T{
+15.0.2 to 17.0.2; also 16.0.2, 17.0.2
+T}|T{
+15.0.2, 16.0.2, 17.0.2 (macOS 14, x86_64)
+T}|T{
+versions between 17.0.2 and 17.0.18 not measured
+T}
+java/17.0.18|17.0.18|T{
+17.0.18 (macOS 26, arm64)
+T}|T{
+versions between 17.0.18 and 18.0.2 not measured
+T}
+java/18.0.2|T{
+18.0.2 to 19.0.1; also 19.0.1
+T}|T{
+18.0.2, 19.0.1 (macOS 14, x86_64)
+T}|T{
+versions between 19.0.1 and 20.0.2 not measured
+T}
+java/20.0.2|T{
+20.0.2 to 26.0.2.1; also 21, 21.0.2, 22.0.2, 23.0.2, 24.0.2, 25.0.2, 26.0.2.1
+T}|T{
+20.0.2 (macOS 14, x86_64); 21 to 26.0.2.1 (Ubuntu 18.04, x86_64)
+T}|T{
+versions after 26.0.2.1 not measured
+T}
+java/21-gb2000|T{
+by name only; also gb2000, 21-gb18030_2000, 21.0.2-gb18030_2000, 22.0.2-gb18030_2000, 23.0.2-gb18030_2000, 24.0.2-gb18030_2000, 25.0.2-gb18030_2000, 26.0.2.1-gb18030_2000
+T}|T{
+21 to 26.0.2.1, the property jdk.charset.GB18030 set to 2000 (Ubuntu 18.04, x86_64)
+T}|T{
+by name only: Java 21 and later with the system property jdk.charset.GB18030 set to 2000; gb18030 and gbk only (the property changes nothing else)
+T}
+libiconv/1.7|1.7|T{
+1.7 (Ubuntu, x86_64, built from source)
+T}|T{
+no //IGNORE in this release; the oldest release on the GNU archive (ftp.gnu.org/gnu/libiconv), and every release from it to 1.19.1 is measured
+T}
+libiconv/1.8|1.8|1.8 (as 1.7)|measured
+libiconv/1.9.1|T{
+1.9.1 to 1.9.2; also 1.9.2
+T}|T{
+1.9.1, 1.9.2 (as 1.7)
+T}|T{
+every release in the range measured
+T}
+libiconv/1.10|1.10|T{
+1.10 (as 1.7)
+T}|measured
+libiconv/1.11|T{
+1.11 to 1.11.1; also 1.11.1
+T}|T{
+1.11, 1.11.1 (as 1.7)
+T}|T{
+every release in the range measured
+T}
+libiconv/1.12|1.12|T{
+1.12 (as 1.7)
+T}|measured
+libiconv/1.13|T{
+1.13 to 1.13.1; also 1.13.1
+T}|T{
+1.13, 1.13.1 (as 1.7)
+T}|T{
+every release in the range measured
+T}
+libiconv/1.14|1.14|T{
+1.14 (as 1.7)
+T}|measured
+libiconv/macos10.7|T{
+by name only; also macos10.8, macos10.9, macos10.10, macos10.11, macos10.12, macos10.14, macos10.15, macos11, macos12, macos13, macos-10.7.3-x86_64, macos-10.8.2-x86_64, macos-10.9.4-x86_64, macos-10.10.5-x86_64, macos-10.11.6-x86_64, macos-10.12.6-x86_64, macos-10.14.4-x86_64, macos-10.15.7-x86_64, macos-11.7.11-x86_64, macos-12.7.6-x86_64, macos-13.7.8-x86_64
+T}|T{
+Apple's libiconv, /usr/lib/libiconv.2.dylib, in Mac OS X 10.7.3 (11D50), OS X 10.8.2 (12C54), 10.9.4 (13E28), 10.10.5 (14F27), 10.11.6 (15G31), macOS 10.12.6 (16G29), 10.14.4 (18E2034), 10.15.7 (19H15), 11.7.11 (20G1443), 12.7.6 (21H1320) and 13.7.8 (22H730), x86_64, each in a VirtualBox guest and run twice
+T}|T{
+by name only, not by version: Apple's own build of GNU libiconv, whose dumps differ from GNU 1.11 only in cp10000 and mac_roman; every release measured gives identical dumps in every family and field; 10.14.4 is the build Apple's software catalog installed in place of the 10.14.6 installer's own payload; 10.13 not measured; macOS 14 and later ship Citrus (citrus/macos14)
+T}
+libiconv/1.15|T{
+1.15 to 1.16; also 1.16
+T}|T{
+1.15, 1.16 (Ubuntu 22.04, x86_64, built from source)
+T}|T{
+every release in the range measured
+T}
+libiconv/1.17|T{
+1.17; also 1.17-macports, freebsd-port-1.17
+T}|T{
+1.17 (as 1.15); 1.17 MacPorts (macOS 14, x86_64); 1.17 FreeBSD port (FreeBSD 13.2)
+T}|T{
+the three builds of 1.17 agree; measured
+T}
+libiconv/1.18|T{
+1.18 to 1.19.1; also 1.19, 1.19.1
+T}|T{
+1.18, 1.19, 1.19.1 (as 1.15)
+T}|T{
+every release in the range measured; 1.19.1 is the newest release (2026-12-14)
+T}
+musl/1.1.24|T{
+1.1.24 to 1.2.4; also 1.2.0, 1.2.3, 1.2.4
+T}|T{
+1.1.24, 1.2.0, 1.2.3, 1.2.4 (built from source, static, Ubuntu 18.04 x86_64)
+T}|T{
+1.2.1 and 1.2.2 lie between identical builds and were not measured
+T}
+musl/1.2.5|1.2.5|T{
+1.2.5 (as 1.1.24)
+T}|T{
+the release after 1.2.4
+T}
+musl/1.2.6|1.2.6|T{
+1.2.6 (as 1.1.24)
+T}|T{
+versions after 1.2.6 not measured
+T}
+mysql/5.0.37|T{
+5.0.37 to 5.0.45; also 5.0.41, 5.0.45
+T}|T{
+5.0.45 in full; 5.0.37, 5.0.41 on cp1251, euc_jp, euc_kr only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+mysql/5.0.51a|5.0.51|T{
+5.0.51a in full (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured; to is 5.0.51 (5.0.51a is not a dotted version: it resolves as an alias)
+T}
+mysql/5.0.67|T{
+5.0.67 to 5.0.96; also 5.0.96
+T}|T{
+5.0.96 in full; 5.0.67 on ascii, cp1251, cp20127, euc_jp, euc_kr only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+2 of 15 releases in the range measured; the other 13 are assumed to read as the identical measured builds around them
+T}
+mysql/5.1.30|T{
+5.1.30 to 5.1.37; also 5.1.35, 5.1.36, 5.1.37
+T}|T{
+5.1.30 in full; 5.1.35, 5.1.36, 5.1.37 on cp1251, euc_jp, euc_kr only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+4 of 8 releases in the range measured; the other 4 are assumed to read as the identical measured builds around them
+T}
+mysql/5.1.38|T{
+5.1.38 to 5.1.54; also 5.1.39, 5.1.40, 5.1.51, 5.1.52, 5.1.53, 5.1.54
+T}|T{
+5.1.51 in full; 5.1.38, 5.1.39, 5.1.52, 5.1.53, 5.1.54 on cp1251, euc_jp, euc_kr only; 5.1.40 on cp1251, euc_kr only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+7 of 17 releases in the range measured; the other 10 are assumed to read as the identical measured builds around them
+T}
+mysql/5.1.55|T{
+5.1.55 to 5.1.73; also 5.1.56, 5.1.62, 5.1.73
+T}|T{
+5.1.73 in full; 5.1.55, 5.1.56 on cp1251, euc_jp, euc_kr only; 5.1.62 on cp1251, euc_kr only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+4 of 18 releases in the range measured; the other 14 are assumed to read as the identical measured builds around them
+T}
+mysql/5.5.0|T{
+5.5.0 to 5.5.2; also 5.5.1, 5.5.2
+T}|T{
+5.5.2 in full; 5.5.0, 5.5.1 on cp1251, cp1252, cp28591, cp932, euc_jp, eucjpms, gb2312, iso8859_1, latin1, shift_jis only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+mysql/5.5.3|T{
+5.5.3 to 5.5.8; also 5.5.8
+T}|T{
+5.5.3 in full; 5.5.8 on cp1251, cp1252, cp28591, cp932, euc_jp, eucjpms, gb2312, iso8859_1, latin1, shift_jis, utf16be, utf8 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+2 of 6 releases in the range measured; the other 4 are assumed to read as the identical measured builds around them
+T}
+mysql/5.5.9|T{
+5.5.9 to 5.5.10; also 5.5.10
+T}|T{
+5.5.9 in full; 5.5.10 on cp1251, utf16be only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+mysql/5.5.11|T{
+5.5.11 to 5.5.45; also 5.5.12, 5.5.15, 5.5.18, 5.5.22, 5.5.31, 5.5.40, 5.5.43, 5.5.44, 5.5.45
+T}|T{
+5.5.31 in full; 5.5.11, 5.5.12 on cp1251, utf16be only; 5.5.15, 5.5.22, 5.5.40 on cp1251, cp1252, cp28591, cp932, euc_jp, eucjpms, gb2312, iso8859_1, latin1, shift_jis, utf8 only; 5.5.18 on cp1251 only; 5.5.43, 5.5.44, 5.5.45 on euc_jp, eucjpms, gb2312 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+10 of 34 releases in the range measured; the other 24 are assumed to read as the identical measured builds around them
+T}
+mysql/5.5.46|T{
+5.5.46 to 5.5.62; also 5.5.47, 5.5.54, 5.5.62
+T}|T{
+5.5.62 in full; 5.5.46 on euc_jp, eucjpms, gb2312 only; 5.5.47, 5.5.54 on cp1251, cp1252, cp28591, cp932, euc_jp, eucjpms, gb2312, iso8859_1, latin1, shift_jis, utf8 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+4 of 17 releases in the range measured; the other 13 are assumed to read as the identical measured builds around them
+T}
+mysql/5.6.2|T{
+5.6.2 to 5.6.26; also 5.6.10, 5.6.20, 5.6.26
+T}|T{
+5.6.2 in full; 5.6.10, 5.6.20 on cp1252, cp28591, euc_jp, eucjpms, gb2312, iso8859_1, latin1 only; 5.6.26 on cp1252, cp28591, euc_jp, eucjpms, gb2312, iso8859_1, latin1, utf32be only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+4 of 24 releases in the range measured; the other 20 are assumed to read as the identical measured builds around them
+T}
+mysql/5.6.27|T{
+5.6.27 to 5.6.51; also 5.6.28, 5.6.30, 5.6.40, 5.6.51
+T}|T{
+5.6.51 in full; 5.6.27, 5.6.28 on euc_jp, eucjpms, gb2312 only; 5.6.30, 5.6.40 on cp1252, cp28591, euc_jp, eucjpms, gb2312, iso8859_1, latin1 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+5 of 25 releases in the range measured; the other 20 are assumed to read as the identical measured builds around them
+T}
+mysql/5.7.1|T{
+5.7.1 to 5.7.3; also 5.7.2, 5.7.3
+T}|T{
+5.7.2 in full; 5.7.1, 5.7.3 on euc_jp, eucjpms, gb2312 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+mysql/5.7.4|T{
+5.7.4 to 5.7.7; also 5.7.5, 5.7.6, 5.7.7
+T}|T{
+5.7.4 in full; 5.7.5, 5.7.6, 5.7.7 on euc_jp, eucjpms, gb2312, utf32be only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+mysql/5.7.8|T{
+5.7.8 to 8.0.0; also 5.7.9, 5.7.44, 8.0.0
+T}|T{
+5.7.9, 5.7.44, 8.0.0 in full; 5.7.8 on euc_jp, eucjpms, gb2312, utf32be only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+4 of 38 releases in the range measured; the other 34 are assumed to read as the identical measured builds around them
+T}
+mysql/8.0.1|T{
+8.0.1 to 9.7.4; also 8.0.2, 8.0.3, 8.0.4, 8.0.11, 8.0.46, 8.4.13, 9.7.4
+T}|T{
+8.0.11, 8.0.46, 8.4.13, 9.7.4 in full; 8.0.1, 8.0.2, 8.0.3, 8.0.4 on utf32be, utf8 only (Oracle generic Linux x86_64 binary tarballs run on Ubuntu 22.04 x86_64; url, md5, sha256 in each build's BUILD file)
+T}|T{
+8 of 64 releases in the range measured; the other 56 are assumed to read as the identical measured builds around them
+T}
+oracle/10.1.0.5|10.1.0.5|T{
+Oracle Instant Client 10.1.0.5 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+only 10.1.0.5 measured
+T}
+oracle/10.2.0.5|10.2.0.5|T{
+Oracle Instant Client 10.2.0.5 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+only 10.2.0.5 measured
+T}
+oracle/11.1.0.7|11.1.0.7|T{
+Oracle Instant Client 11.1.0.7 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+only 11.1.0.7 measured
+T}
+oracle/11.2.0.4|T{
+11.2.0.4 to 12.1.0.2; also 12.1.0.2
+T}|T{
+Oracle Instant Client 11.2.0.4 (Linux x86_64), libclntsh OCINlsCharSetConvert, Oracle Instant Client 12.1.0.2 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+11.2.0.4 and 12.1.0.2 measured, identical; the releases between are assumed to read as they do
+T}
+oracle/12.2.0.1|T{
+12.2.0.1 to 18.5; also 18.5
+T}|T{
+Oracle Instant Client 12.2.0.1 (Linux x86_64), libclntsh OCINlsCharSetConvert, Oracle Instant Client 18.5 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+12.2.0.1 and 18.5 measured, identical; the releases between are assumed to read as they do
+T}
+oracle/23.26.2|23.26.2|T{
+Oracle Instant Client 23.26.2 (Linux x86_64), libclntsh OCINlsCharSetConvert
+T}|T{
+only 23.26.2 measured; releases 19 to 23.26.1 not measured
+T}
+php/5.2.0|5.2.0|T{
+5.2.0 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/5.2.1|T{
+5.2.1 to 5.2.8; also 5.2.2, 5.2.4, 5.2.6, 5.2.8
+T}|T{
+5.2.1, 5.2.2, 5.2.4, 5.2.6, 5.2.8 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+5 of 7 releases in the range measured; the other 2 are assumed to read as the identical measured builds around them
+T}
+php/5.2.9|T{
+5.2.9 to 5.2.11; also 5.2.10, 5.2.11
+T}|T{
+5.2.9, 5.2.10, 5.2.11 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/5.2.12|T{
+5.2.12 to 5.2.17; also 5.2.17
+T}|T{
+5.2.12, 5.2.17 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+2 of 6 releases in the range measured; the other 4 are assumed to read as the identical measured builds around them
+T}
+php/5.3.0|T{
+5.3.0 to 5.3.1; also 5.3.1
+T}|T{
+5.3.0, 5.3.1 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/5.3.2|5.3.2|T{
+5.3.2 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/5.3.3|T{
+5.3.3 to 5.3.29; also 5.3.6, 5.3.14, 5.3.29
+T}|T{
+5.3.3, 5.3.6, 5.3.14, 5.3.29 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+4 of 27 releases in the range measured; the other 23 are assumed to read as the identical measured builds around them
+T}
+php/5.4.0|T{
+5.4.0 to 5.4.19; also 5.4.17, 5.4.18, 5.4.19
+T}|T{
+5.4.0, 5.4.17, 5.4.18, 5.4.19 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+euc_jis_2004: 3196 inputs (a lead byte A1-FE, then a byte below A1) are null: PHP 5.4.0-5.4.21 and 5.5.0-5.5.5 read uninitialised memory for them, so each run writes "?" or the 5.4.22 answer (the measured dumps are kept beside the ruled ones); 4 of 20 releases in the range measured; the other 16 are assumed to read as the identical measured builds around them
+T}
+php/5.4.20|T{
+5.4.20 to 5.4.21; also 5.4.21
+T}|T{
+5.4.20, 5.4.21 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+euc_jis_2004 as noted at 5.4.0; every release in the range measured
+T}
+php/5.4.22|T{
+5.4.22 to 5.4.45; also 5.4.24, 5.4.45
+T}|T{
+5.4.22, 5.4.24, 5.4.45 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+3 of 24 releases in the range measured; the other 21 are assumed to read as the identical measured builds around them
+T}
+php/5.5.0|T{
+5.5.0 to 5.5.1; also 5.5.1
+T}|T{
+5.5.0, 5.5.1 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+euc_jis_2004 as noted at 5.4.0; every release in the range measured
+T}
+php/5.5.2|T{
+5.5.2 to 5.5.5; also 5.5.5
+T}|T{
+5.5.2, 5.5.5 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+euc_jis_2004 as noted at 5.4.0; 2 of 4 releases in the range measured; the other 2 are assumed to read as the identical measured builds around them
+T}
+php/5.5.6|T{
+5.5.6 to 5.5.23; also 5.5.8, 5.5.20, 5.5.23
+T}|T{
+5.5.6, 5.5.8, 5.5.20, 5.5.23 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+4 of 18 releases in the range measured; the other 14 are assumed to read as the identical measured builds around them
+T}
+php/5.5.24|T{
+5.5.24 to 5.5.38; also 5.5.33, 5.5.38
+T}|T{
+5.5.24, 5.5.33, 5.5.38 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+3 of 15 releases in the range measured; the other 12 are assumed to read as the identical measured builds around them
+T}
+php/5.6.0|T{
+5.6.0 to 5.6.7; also 5.6.7
+T}|T{
+5.6.0, 5.6.7 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+2 of 8 releases in the range measured; the other 6 are assumed to read as the identical measured builds around them
+T}
+php/5.6.8|T{
+5.6.8 to 7.1.15; also 5.6.17, 5.6.18, 5.6.20, 5.6.40, 7.0.0, 7.0.33, 7.1.0, 7.1.13, 7.1.15
+T}|T{
+5.6.8, 5.6.17, 5.6.18, 5.6.20, 5.6.40, 7.0.0, 7.0.33, 7.1.0, 7.1.13, 7.1.15 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+10 of 83 releases in the range measured; the other 73 are assumed to read as the identical measured builds around them
+T}
+php/7.1.16|T{
+7.1.16 to 7.1.33; also 7.1.20, 7.1.33
+T}|T{
+7.1.16, 7.1.20, 7.1.33 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+3 of 18 releases in the range measured; the other 15 are assumed to read as the identical measured builds around them
+T}
+php/7.2.0|T{
+7.2.0 to 7.2.3; also 7.2.3
+T}|T{
+7.2.0, 7.2.3 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+2 of 4 releases in the range measured; the other 2 are assumed to read as the identical measured builds around them
+T}
+php/7.2.4|T{
+7.2.4 to 7.2.26; also 7.2.5, 7.2.7, 7.2.13, 7.2.22, 7.2.26
+T}|T{
+7.2.4, 7.2.5, 7.2.7, 7.2.13, 7.2.22, 7.2.26 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+6 of 23 releases in the range measured; the other 17 are assumed to read as the identical measured builds around them
+T}
+php/7.2.27|T{
+7.2.27 to 7.2.34; also 7.2.34
+T}|T{
+7.2.27, 7.2.34 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+2 of 8 releases in the range measured; the other 6 are assumed to read as the identical measured builds around them
+T}
+php/7.3.0|T{
+7.3.0 to 7.3.13; also 7.3.12, 7.3.13
+T}|T{
+7.3.0, 7.3.12, 7.3.13 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+3 of 14 releases in the range measured; the other 11 are assumed to read as the identical measured builds around them
+T}
+php/7.3.14|T{
+7.3.14 to 7.3.33; also 7.3.15, 7.3.17, 7.3.33
+T}|T{
+7.3.14, 7.3.15, 7.3.17, 7.3.33 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+4 of 20 releases in the range measured; the other 16 are assumed to read as the identical measured builds around them
+T}
+php/7.4.0|T{
+7.4.0 to 7.4.1; also 7.4.1
+T}|T{
+7.4.0, 7.4.1 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/7.4.2|T{
+7.4.2 to 8.0.30; also 7.4.4, 7.4.7, 7.4.33, 8.0.0, 8.0.30
+T}|T{
+7.4.2, 7.4.4, 7.4.7, 7.4.33, 8.0.0, 8.0.30 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+6 of 60 releases in the range measured; the other 54 are assumed to read as the identical measured builds around them
+T}
+php/8.1.0|T{
+8.1.0 to 8.1.5; also 8.1.3, 8.1.5
+T}|T{
+8.1.0, 8.1.3, 8.1.5 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+3 of 6 releases in the range measured; the other 3 are assumed to read as the identical measured builds around them
+T}
+php/8.1.6|T{
+8.1.6 to 8.1.7; also 8.1.7
+T}|T{
+8.1.6, 8.1.7 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/8.1.8|T{
+8.1.8 to 8.1.10; also 8.1.9, 8.1.10
+T}|T{
+8.1.8, 8.1.9, 8.1.10 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/8.1.11|8.1.11|T{
+8.1.11 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/8.1.12|T{
+8.1.12 to 8.1.14; also 8.1.13, 8.1.14
+T}|T{
+8.1.12, 8.1.13, 8.1.14 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/8.1.15|T{
+8.1.15 to 8.1.34; also 8.1.16, 8.1.17, 8.1.18, 8.1.20, 8.1.34
+T}|T{
+8.1.15, 8.1.16, 8.1.17, 8.1.18, 8.1.20, 8.1.34 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+6 of 20 releases in the range measured; the other 14 are assumed to read as the identical measured builds around them
+T}
+php/8.2.0|8.2.0|T{
+8.2.0 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+php/8.2.1|T{
+8.2.1 to 8.2.36; also 8.2.2, 8.2.3, 8.2.4, 8.2.5, 8.2.13, 8.2.36
+T}|T{
+8.2.1, 8.2.2, 8.2.3, 8.2.4, 8.2.5, 8.2.13, 8.2.36 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+7 of 36 releases in the range measured; the other 29 are assumed to read as the identical measured builds around them
+T}
+php/8.3.0|T{
+8.3.0 to 8.3.37; also 8.3.37
+T}|T{
+8.3.0, 8.3.37 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+2 of 35 releases in the range measured; the other 33 are assumed to read as the identical measured builds around them
+T}
+php/8.4.1|T{
+8.4.1 to 8.6.0; also 8.4.28, 8.5.0, 8.5.13, 8.6.0
+T}|T{
+8.4.1, 8.4.28, 8.5.0, 8.5.13, 8.6.0 (Ubuntu 22.04, x86_64, gcc 11.4, built from source; flags in each build's BUILD file)
+T}|T{
+5 of 42 releases in the range measured; the other 37 are assumed to read as the identical measured builds around them
+T}
+postgresql/8.3.0|T{
+8.3.0 to 8.3.23; also 8.3.23
+T}|T{
+8.3.0, 8.3.23 in full (official source tarballs from ftp.postgresql.org built on Ubuntu 22.04 x86_64; url, md5, sha256, configure line in each build's BUILD file)
+T}|T{
+2 of 23 releases in the range measured; the other 21 are assumed to read as the identical measured builds around them
+T}
+postgresql/8.4.0|T{
+8.4.0 to 9.4.26; also 8.4.22, 9.0.0, 9.0.23, 9.1.0, 9.1.24, 9.2.0, 9.2.24, 9.3.0, 9.3.25, 9.4.0, 9.4.26
+T}|T{
+8.4.0, 8.4.22, 9.0.0, 9.0.23, 9.1.0, 9.1.24, 9.2.0, 9.2.24, 9.3.0, 9.3.25, 9.4.0, 9.4.26 in full (official source tarballs from ftp.postgresql.org built on Ubuntu 22.04 x86_64; url, md5, sha256, configure line in each build's BUILD file)
+T}|T{
+12 of 150 releases in the range measured; the other 138 are assumed to read as the identical measured builds around them
+T}
+postgresql/9.5.0|T{
+9.5.0 to 18.7; also 9.5.25, 9.6.0, 9.6.24, 10.0, 10.23, 11.0, 11.22, 12.0, 12.22, 13.0, 13.23, 14.0, 14.25, 15.0, 15.20, 16.0, 16.16, 17.0, 17.12, 18.0, 18.7
+T}|T{
+9.5.0, 9.5.25, 9.6.0, 9.6.24, 10.0, 10.23, 11.0, 11.22, 12.0, 12.22, 13.0, 13.23, 14.0, 14.25, 15.0, 15.20, 16.0, 16.16, 17.0, 17.12, 18.0, 18.7 in full (official source tarballs from ftp.postgresql.org built on Ubuntu 22.04 x86_64; url, md5, sha256, configure line in each build's BUILD file)
+T}|T{
+22 of 229 releases in the range measured; the other 207 are assumed to read as the identical measured builds around them
+T}
+postgresql/19.0|19.0|T{
+19.0 in full (official source tarballs from ftp.postgresql.org built on Ubuntu 22.04 x86_64; url, md5, sha256, configure line in each build's BUILD file)
+T}|T{
+every release in the range measured
+T}
+python/3.4.3|T{
+3.4.3; also 3.4.3-x86_64
+T}|T{
+3.4.3 (Ubuntu 14.04, x86_64)
+T}|T{
+versions between 3.4.3 and 3.6.9 not measured
+T}
+python/3.6.9|T{
+3.6.9; also 3.6.9-x86_64, 3.6.9-i686
+T}|T{
+3.6.9 (Ubuntu 18.04, x86_64 and i686)
+T}|T{
+versions between 3.6.9 and 3.8.10 not measured
+T}
+python/3.8.10|T{
+3.8.10 to 3.14.5; also 3.8.10-ppc64le, 3.9.20-x86_64, 3.10.12-x86_64, 3.10.15-x86_64, 3.11.10-x86_64, 3.12.7-x86_64, 3.13.12-x86_64, 3.14.5-x86_64
+T}|T{
+3.8.10 (Ubuntu 20.04, ppc64le); 3.10.12 (Ubuntu 22.04); 3.9.20, 3.10.15, 3.11.10, 3.12.7, 3.13.12, 3.14.5 (macOS 14, x86_64)
+T}|T{
+versions after 3.14.5 not measured
+T}
+solaris/10u9|T{
+by name only; also 10u9-i386
+T}|T{
+Solaris 10 9/10 (s10x_u9wos_14a, SunOS 5.10 Generic_142910-17, i386 userland), libc iconv and /usr/lib/iconv as installed, run twice on the same host
+T}|T{
+by name only; only Solaris 10 9/10 measured
+T}
+whatwg/2024-09-18|by name only|T{
+the Standard's decoders and encoders over its index files dated 2024-09-18
+T}|T{
+by name only: the index files carry a date, not a version
+T}
+windows/95|4.0|T{
+4.0.1111 (95 OSR2)
+T}|T{
+no strict (WC_NO_BEST_FIT_CHARS) encode; cp1252 without U+20AC, U+017D, U+017E
+T}
+windows/98|4.10|T{
+4.10.2222 A (98 SE)
+T}|T{
+no East Asian pages installed
+T}
+windows/xp|5.1|5.1.2600 SP3|T{
+a lone lead byte, or a lead byte before NUL, decodes to U+0000
+T}
+windows/7|T{
+6.1 to 6.3; also 8, 8.1
+T}|T{
+6.1.7601 SP1; 6.3.9600 (8.1)
+T}|T{
+6.2 (8) lies between two identical measured builds and was not measured
+T}
+windows/10|T{
+10.0; also 11, 11iot
+T}|T{
+10.0.19045 (10 22H2); 10.0.26200 (11); 10.0.26300 (11 IoT)
+T}|T{
+the base: hx's bare cpNNN names; builds before 10.0.19045 (22H2) are assumed to read as 22H2, not measured
+T}
+.TE
+.ad
+.S P
+.TB "Producer Editions"
+.P
+The fingerprint of every Windows table, by page and edition: the first 8 of its 64
+hexadecimal digits (the 16 a program stores are in the generated
+hx_conv_tables.h).
+Equal entries in a row are one table; the last column is hx's own table;
+\(em means the edition has no such page.
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB lB lB lB lB
+lf(CW) lf(CW) lf(CW) lf(CW) lf(CW) lf(CW).
+Page|windows/95|windows/98|windows/xp|windows/7|windows/10
+_
+.TH
+cp874|\(em|\(em|bd4376cc|bd4376cc|5f5b9b3d
+cp932|\(em|\(em|300bb07f|046188f1|145cadf1
+cp936|\(em|\(em|55c3c9e7|a08e1153|a08e1153
+cp949|\(em|\(em|cabda535|b8dea06b|b8dea06b
+cp950|\(em|\(em|418b9c1e|8dd3867c|8dd3867c
+cp1250|\(em|118a6ad6|596e1908|596e1908|b67b4e24
+cp1251|\(em|191522e0|ef6ebb20|ef6ebb20|8d36b04a
+cp1252|e43b9fa6|38240503|3f7a2e2d|3f7a2e2d|d38dd7b0
+cp1253|\(em|944d324f|7e7aab96|7e7aab96|6574b755
+cp1254|\(em|747a8fe2|c34f1099|c34f1099|6467cdaf
+cp1255|\(em|\(em|8f2788b9|8f2788b9|58f82bfe
+cp1256|\(em|\(em|dd66ab05|dd66ab05|e471c15b
+cp1257|\(em|43528b96|208e2fa1|208e2fa1|03091337
+cp1258|\(em|\(em|f546c52f|f546c52f|139e37b1
+cp1361|\(em|\(em|\(em|d685cd58|d685cd58
+cp437|5648db61|f3ccf15d|f3ccf15d|f3ccf15d|e6e5d90a
+cp737|\(em|e194963a|e194963a|e194963a|a63e8474
+cp775|\(em|c8e0e548|c3242ab7|c3242ab7|2edcecf2
+cp850|0c190927|f2d93844|f2d93844|f2d93844|90407cc8
+cp852|\(em|6dd50565|6dd50565|6dd50565|2e0e8dfb
+cp855|\(em|e80d5cea|e80d5cea|e80d5cea|e217b570
+cp857|\(em|34d6e3ff|a82bb58a|a82bb58a|28ab5976
+cp858|\(em|\(em|\(em|bc599623|bc599623
+cp860|\(em|\(em|2e34201d|2e34201d|2e34201d
+cp861|\(em|\(em|86306a2c|86306a2c|86306a2c
+cp862|\(em|\(em|\(em|a9e0f8c1|2ff13d22
+cp863|\(em|\(em|42328600|42328600|42328600
+cp864|\(em|\(em|\(em|5402366d|5402366d
+cp865|\(em|\(em|7c4a64ed|7c4a64ed|7c4a64ed
+cp866|\(em|21571c30|21571c30|21571c30|b5c3ff7f
+cp869|\(em|b4a004e7|b4a004e7|b4a004e7|b4a004e7
+cp20866|\(em|\(em|5f146ce0|5f146ce0|5f146ce0
+cp21866|\(em|\(em|e0effa6d|e0effa6d|e0effa6d
+cp28591|\(em|\(em|7086047a|7086047a|7086047a
+cp37|\(em|\(em|6d8c9908|6d8c9908|6d8c9908
+cp1047|\(em|\(em|\(em|a48d9988|a48d9988
+cp1140|\(em|\(em|\(em|d906ba47|d906ba47
+cp1148|\(em|\(em|\(em|71b55042|71b55042
+cp10000|\(em|\(em|79e13ca5|79e13ca5|79e13ca5
+cp500|\(em|\(em|92b3ad73|92b3ad73|92b3ad73
+cp708|\(em|\(em|\(em|3e3f3bac|3e3f3bac
+cp720|\(em|\(em|\(em|5e3f6f78|0f64637b
+cp875|\(em|\(em|95ac1a7d|95ac1a7d|95ac1a7d
+cp1026|\(em|\(em|9e8d9893|9e8d9893|9e8d9893
+cp1141|\(em|\(em|\(em|237a1b26|237a1b26
+cp1142|\(em|\(em|\(em|a5b737d8|a5b737d8
+cp1143|\(em|\(em|\(em|fec13352|fec13352
+cp1144|\(em|\(em|\(em|3a6d35bf|3a6d35bf
+cp1145|\(em|\(em|\(em|2877c869|2877c869
+cp1146|\(em|\(em|\(em|c14f944a|c14f944a
+cp1147|\(em|\(em|\(em|01d98c18|01d98c18
+cp1149|\(em|\(em|\(em|e0ae1d1c|e0ae1d1c
+cp10001|\(em|\(em|\(em|e50bb272|e50bb272
+cp10002|\(em|\(em|\(em|32aea95d|32aea95d
+cp10003|\(em|\(em|\(em|6413256d|6413256d
+cp10004|\(em|\(em|\(em|c66fdf4c|c66fdf4c
+cp10005|\(em|\(em|\(em|37498034|37498034
+cp10006|\(em|\(em|97c664d4|97c664d4|97c664d4
+cp10007|\(em|\(em|3b3a00f3|3b3a00f3|3b3a00f3
+cp10008|\(em|\(em|\(em|db30dfb8|db30dfb8
+cp10010|\(em|\(em|ca492fdb|ca492fdb|ca492fdb
+cp10017|\(em|\(em|468ebcd0|468ebcd0|468ebcd0
+cp10021|\(em|\(em|\(em|df9eb597|df9eb597
+cp10029|\(em|\(em|23cb3aa7|23cb3aa7|23cb3aa7
+cp10079|\(em|\(em|314a6895|314a6895|314a6895
+cp10081|\(em|\(em|c7964957|c7964957|c7964957
+cp10082|\(em|\(em|40482c8a|40482c8a|40482c8a
+cp20127|\(em|\(em|b30c6d76|b30c6d76|b30c6d76
+cp28592|\(em|\(em|18023124|18023124|18023124
+cp28593|\(em|\(em|\(em|833d1492|833d1492
+cp28594|\(em|\(em|bdc7af63|bdc7af63|bdc7af63
+cp28595|\(em|\(em|4d344fd9|4d344fd9|4d344fd9
+cp28596|\(em|\(em|\(em|0799187e|0799187e
+cp28597|\(em|\(em|61e1c44f|61e1c44f|61e1c44f
+cp28598|\(em|\(em|\(em|bffdbf34|bffdbf34
+cp28599|\(em|\(em|78e33066|78e33066|78e33066
+cp28603|\(em|\(em|a96ded23|a96ded23|a96ded23
+cp28605|\(em|\(em|e716e1ca|e716e1ca|e716e1ca
+.TE
+.ad
+.S P
+.TB "Edition Tables"
+.P
+The apple tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|20e55f76, every edition
+cp932|f13579bc, every edition
+cp936|0684bcf5, every edition
+cp949|0fe7bf68, every edition
+cp950|4e41d18a, every edition
+cp1250|e62d26fe, every edition
+cp1251|74f45503, every edition
+cp1252|12b92ece, every edition
+cp1253|98f1a7d2, every edition
+cp1254|a5dde2cc, every edition
+cp1255|1615c106, every edition
+cp1256|502b810c, every edition
+cp1257|437c3c0d, every edition
+cp1258|7af3fdbe, every edition
+cp437|2c8450e6, every edition
+cp737|abc1f3ae, every edition
+cp775|201f584d, every edition
+cp850|a07a6b4e, every edition
+cp852|fcbb2bd7, every edition
+cp855|T{
+22d2dd36 macos10.7, macos10.8; 019f89e2 macos10.11, macos10.13, macos10.15; 6b3a2d14 macos12, macos26; 1d92b279 macos13, macos14
+T}
+cp857|cf5a581c, every edition
+cp860|T{
+7a599b7a macos10.7, macos10.8; 08d27d14 macos10.11, macos10.13, macos10.15; ec9b7e09 macos12, macos26; 323f9aca macos13, macos14
+T}
+cp861|6819f5d8, every edition
+cp862|T{
+80eb0031 macos10.7, macos10.8; e2cd35f6 macos10.11, macos10.13, macos10.15; f2f01c88 macos12, macos26; 78003a72 macos13, macos14
+T}
+cp863|T{
+8d0bfb76 macos10.7, macos10.8; 09cb4438 macos10.11, macos10.13, macos10.15; 6d609247 macos12, macos26; e07f9029 macos13, macos14
+T}
+cp864|T{
+ea8c31bf macos10.7, macos10.8; 947b977e macos10.11, macos10.13, macos10.15; 85c6b96f macos12, macos26; 72180f95 macos13, macos14
+T}
+cp865|T{
+1f59d4d0 macos10.7, macos10.8; e5719f34 macos10.11, macos10.13, macos10.15; 7dd6f991 macos12, macos26; 953fcb29 macos13, macos14
+T}
+cp866|10a29dbc, every edition
+cp869|T{
+af48340e macos10.7, macos10.8; ec8f0224 macos10.11, macos10.13, macos10.15; 2ed88ca9 macos12, macos26; cec5f8a2 macos13, macos14
+T}
+cp20866|882e333e, every edition
+cp21866|T{
+d63df778 macos10.7, macos10.8; d3f02ef0 macos10.11, macos10.13, macos10.15; d72cc617 macos12, macos13, macos14, macos26
+T}
+cp28591|b15f377d, every edition
+cp37|T{
+39870dd5 macos10.7, macos10.8; 8e6b51fa macos10.11, macos10.13, macos10.15; 54a2ce55 macos12, macos13, macos14, macos26
+T}
+cp10000|3552cfea, every edition
+cp10001|6f4d9f4f, every edition
+cp10002|fe623389, every edition
+cp10003|15b4597b, every edition
+cp10004|bcfa3112, every edition
+cp10005|6710fd05, every edition
+cp10006|0bedec69, every edition
+cp10007|61b47bd5, every edition
+cp10008|dd4fa0c8, every edition
+cp10010|78af9c8e, every edition
+cp10017|61b47bd5, every edition
+cp10021|T{
+05c9cb95 macos10.7; 5f431726 macos10.8, macos10.11; 5aae8a32 macos10.13, macos10.15, macos12, macos13, macos14, macos26
+T}
+cp10029|75c0737a, every edition
+cp10079|de593a4d, every edition
+cp10081|5cdd0e2e, every edition
+cp10082|531f4828, every edition
+cp20127|724af014, every edition
+cp28592|cd10d827, every edition
+cp28593|T{
+30fcb390 macos10.7, macos10.8; 5cc073e0 macos10.11, macos10.13, macos10.15; b87d8853 macos12, macos13, macos14, macos26
+T}
+cp28594|T{
+d3d0a936 macos10.7, macos10.8; 0be91a1a macos10.11, macos10.13, macos10.15; 6de38830 macos12, macos13, macos14, macos26
+T}
+cp28595|6fb6f94a, every edition
+cp28596|c821b552, every edition
+cp28597|25f1ee36, every edition
+cp28598|c9fe358c, every edition
+cp28599|91040ec0, every edition
+cp28603|992c5ab1, every edition
+cp28605|9d5c8890, every edition
+ascii|724af014, every edition
+big5|c0e1fe34, every edition
+euc_jp|33aad11f, every edition
+euc_kr|d8bb6bcd, every edition
+euctw|T{
+8ce20200 macos10.7, macos10.8; b7b16bd2 macos10.11, macos10.13, macos10.15; 9e519812 macos12, macos13, macos14, macos26
+T}
+gb18030|T{
+351aadcf macos10.7; 5fe25460 macos10.8, macos10.11, macos10.13, macos10.15, macos12, macos13; bf708fe7 macos14, macos26
+T}
+gb2312|911a1dd5, every edition
+gbk|335e54ef, every edition
+iso8859_1|b15f377d, every edition
+iso8859_10|7ebd5e0d, every edition
+iso8859_11|f2c9b30a, every edition
+iso8859_13|992c5ab1, every edition
+iso8859_14|ea277576, every edition
+iso8859_15|9d5c8890, every edition
+iso8859_16|T{
+26a6eb40 macos10.7, macos10.8; f34758b3 macos10.11, macos10.13, macos10.15; 1461a03a macos12, macos13, macos14, macos26
+T}
+iso8859_2|cd10d827, every edition
+iso8859_3|T{
+30fcb390 macos10.7, macos10.8; 5cc073e0 macos10.11, macos10.13, macos10.15; b87d8853 macos12, macos13, macos14, macos26
+T}
+iso8859_4|T{
+d3d0a936 macos10.7, macos10.8; 0be91a1a macos10.11, macos10.13, macos10.15; 6de38830 macos12, macos13, macos14, macos26
+T}
+iso8859_5|6fb6f94a, every edition
+iso8859_6|c821b552, every edition
+iso8859_7|25f1ee36, every edition
+iso8859_8|c9fe358c, every edition
+iso8859_9|91040ec0, every edition
+koi8r|882e333e, every edition
+koi8u|T{
+d63df778 macos10.7, macos10.8; d3f02ef0 macos10.11, macos10.13, macos10.15; d72cc617 macos12, macos13, macos14, macos26
+T}
+latin1|b15f377d, every edition
+mac_arabic|bcfa3112, every edition
+mac_centeuro|75c0737a, every edition
+mac_croatian|531f4828, every edition
+mac_cyrillic|61b47bd5, every edition
+mac_greek|0bedec69, every edition
+mac_hebrew|6710fd05, every edition
+mac_icelandic|de593a4d, every edition
+mac_roman|3552cfea, every edition
+mac_romanian|78af9c8e, every edition
+mac_thai|T{
+05c9cb95 macos10.7; 5f431726 macos10.8, macos10.11; 5aae8a32 macos10.13, macos10.15, macos12, macos13, macos14, macos26
+T}
+mac_turkish|5cdd0e2e, every edition
+shift_jis|f0e30903, every edition
+.TE
+.ad
+.S P
+.TB "apple Tables"
+.P
+The citrus tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|T{
+310c0814 freebsd13.2, freebsd14.0; 437ca557 macos14, macos15, macos26
+T}
+cp932|T{
+6667e227 freebsd13.2; cfe365da freebsd14.0; 38df9572 macos14; 7e55a599 macos15; 523c7c5a macos26
+T}
+cp936|T{
+05d9b0bc freebsd13.2; e6fb9300 freebsd14.0; b03f3e95 macos14, macos15, macos26
+T}
+cp949|T{
+fd5410d7 freebsd13.2; 20541561 freebsd14.0; 32f4070c macos14, macos15, macos26
+T}
+cp950|T{
+f550f661 freebsd13.2; c026d37a freebsd14.0; 8fb1d499 macos14; faf2ef4d macos15, macos26
+T}
+cp1250|T{
+6c7bb9cd freebsd13.2, freebsd14.0; 6f46dd88 macos14, macos15, macos26
+T}
+cp1251|T{
+3c8c440c freebsd13.2, freebsd14.0; bde9531d macos14, macos15, macos26
+T}
+cp1252|T{
+ef330b19 freebsd13.2, freebsd14.0; 952a40ea macos14, macos15, macos26
+T}
+cp1253|T{
+e101b843 freebsd13.2, freebsd14.0; 2ee63589 macos14, macos15, macos26
+T}
+cp1254|T{
+324a13ca freebsd13.2, freebsd14.0; 42147287 macos14, macos15, macos26
+T}
+cp1255|T{
+c10e22d5 freebsd13.2, freebsd14.0; a8c06a80 macos14, macos15, macos26
+T}
+cp1256|T{
+13680377 freebsd13.2, freebsd14.0; 781b27b3 macos14, macos15, macos26
+T}
+cp1257|T{
+d46775e2 freebsd13.2, freebsd14.0; 8974de56 macos14, macos15, macos26
+T}
+cp1258|T{
+f6ab62dc freebsd13.2, freebsd14.0; dca7c6dd macos14, macos15, macos26
+T}
+cp1361|T{
+7b7ad018 freebsd13.2; 873aeab2 freebsd14.0; a1e66971 macos14, macos15, macos26
+T}
+cp437|T{
+92ea9453 freebsd13.2, freebsd14.0; 14e88a96 macos14, macos15, macos26
+T}
+cp737|T{
+fa6b9f34 freebsd13.2, freebsd14.0; 2144c303 macos14, macos15, macos26
+T}
+cp775|T{
+50bc186a freebsd13.2, freebsd14.0; 48822cf8 macos14, macos15, macos26
+T}
+cp850|T{
+e966ab48 freebsd13.2, freebsd14.0; 98e66fc9 macos14, macos15, macos26
+T}
+cp852|T{
+33487b45 freebsd13.2, freebsd14.0; 48bfec14 macos14, macos15, macos26
+T}
+cp855|T{
+e49ba981 freebsd13.2, freebsd14.0; 540c940a macos14, macos15, macos26
+T}
+cp857|T{
+9efdfdee freebsd13.2, freebsd14.0; 51ef1e89 macos14, macos15, macos26
+T}
+cp858|T{
+5a3ba347 freebsd13.2, freebsd14.0; 898c3193 macos14, macos15, macos26
+T}
+cp860|T{
+d3b2acb5 freebsd13.2, freebsd14.0; a3d92c23 macos14, macos15, macos26
+T}
+cp861|T{
+92c79cf5 freebsd13.2, freebsd14.0; 2d95f73a macos14, macos15, macos26
+T}
+cp862|T{
+097c2fb3 freebsd13.2, freebsd14.0; 36bab915 macos14, macos15, macos26
+T}
+cp863|T{
+bbd384fa freebsd13.2, freebsd14.0; bb0a9208 macos14, macos15, macos26
+T}
+cp864|T{
+81e9efdb freebsd13.2, freebsd14.0; 5ab4b4b7 macos14, macos15, macos26
+T}
+cp865|T{
+31fd99da freebsd13.2, freebsd14.0; 6f1e836c macos14, macos15, macos26
+T}
+cp866|T{
+9d682372 freebsd13.2, freebsd14.0; 90798255 macos14, macos15, macos26
+T}
+cp869|T{
+54a76ee3 freebsd13.2, freebsd14.0; b69b832c macos14, macos15, macos26
+T}
+cp20866|T{
+789b0699 freebsd13.2, freebsd14.0; ef8053b0 macos14, macos15, macos26
+T}
+cp21866|T{
+374ddce5 freebsd13.2, freebsd14.0; fe583363 macos14, macos15, macos26
+T}
+cp28591|T{
+3f48a338 freebsd13.2, freebsd14.0; b08a4ba5 macos14, macos15, macos26
+T}
+cp37|T{
+d9071821 freebsd13.2, freebsd14.0; b3f4a483 macos14, macos15, macos26
+T}
+cp10000|T{
+fc6da00b freebsd13.2, freebsd14.0; f35eaf1f macos14, macos15, macos26
+T}
+cp500|T{
+cf0395b9 freebsd13.2, freebsd14.0; b9e1d42f macos14, macos15, macos26
+T}
+cp875|T{
+71cd3d74 freebsd13.2, freebsd14.0; cfba2d74 macos14, macos15, macos26
+T}
+cp1026|T{
+dd991c2c freebsd13.2, freebsd14.0; 420ce9bb macos14, macos15, macos26
+T}
+cp10004|T{
+bef3bca2 freebsd13.2, freebsd14.0; 352c3c0e macos14, macos15, macos26
+T}
+cp10005|T{
+7a85a09e freebsd13.2, freebsd14.0; 29876811 macos14, macos15, macos26
+T}
+cp10006|T{
+42de4c3e freebsd13.2, freebsd14.0; 1aeb8e81 macos14, macos15, macos26
+T}
+cp10007|T{
+dbb93266 freebsd13.2, freebsd14.0; 0783bb4c macos14, macos15, macos26
+T}
+cp10010|T{
+78e02f3c freebsd13.2, freebsd14.0; 0dcf8138 macos14, macos15, macos26
+T}
+cp10017|T{
+dbb93266 freebsd13.2, freebsd14.0; 0783bb4c macos14, macos15, macos26
+T}
+cp10021|T{
+3a5021a4 freebsd13.2, freebsd14.0; a53d4bba macos14, macos15, macos26
+T}
+cp10029|T{
+5417925b freebsd13.2, freebsd14.0; c28e3fc7 macos14, macos15, macos26
+T}
+cp10079|T{
+0263ad1b freebsd13.2, freebsd14.0; 7be50f7b macos14, macos15, macos26
+T}
+cp10081|T{
+44031cc9 freebsd13.2, freebsd14.0; db336c1a macos14, macos15, macos26
+T}
+cp10082|T{
+a50a1752 freebsd13.2, freebsd14.0; a98da06b macos14, macos15, macos26
+T}
+cp20127|T{
+4b0bdc19 freebsd13.2, freebsd14.0; b4364dfd macos14, macos15, macos26
+T}
+cp28592|T{
+286fd451 freebsd13.2, freebsd14.0; c4fb2303 macos14, macos15, macos26
+T}
+cp28593|T{
+94692a20 freebsd13.2, freebsd14.0; 3296e5cf macos14, macos15, macos26
+T}
+cp28594|T{
+774b5dfc freebsd13.2, freebsd14.0; ae6af88a macos14, macos15, macos26
+T}
+cp28595|T{
+0a56506d freebsd13.2, freebsd14.0; 3fad723a macos14, macos15, macos26
+T}
+cp28596|T{
+0528f680 freebsd13.2, freebsd14.0; 4879b625 macos14, macos15, macos26
+T}
+cp28597|T{
+86fe3139 freebsd13.2, freebsd14.0; 4ab79a78 macos14, macos15, macos26
+T}
+cp28598|T{
+2e1c235b freebsd13.2, freebsd14.0; 51ee592e macos14, macos15, macos26
+T}
+cp28599|T{
+88ef4b94 freebsd13.2, freebsd14.0; f75cd316 macos14, macos15, macos26
+T}
+cp28603|T{
+e9f73657 freebsd13.2, freebsd14.0; 75a50dc5 macos14, macos15, macos26
+T}
+cp28605|T{
+3c03cb77 freebsd13.2, freebsd14.0; bcb64cce macos14, macos15, macos26
+T}
+ascii|T{
+4b0bdc19 freebsd13.2, freebsd14.0; b4364dfd macos14, macos15, macos26
+T}
+big5|T{
+dd94a10b freebsd13.2; 923d42a1 freebsd14.0; 6781e2f2 macos14; 02217e45 macos15, macos26
+T}
+dec_mcs|T{
+ec7210b5 freebsd13.2, freebsd14.0; 8a64dbf3 macos14, macos15, macos26
+T}
+euc_jis_2004|T{
+2a5ed959 freebsd14.0; 64a25116 macos14; e24e3720 macos15, macos26
+T}
+euc_jp|T{
+2437230b freebsd13.2, freebsd14.0; e0a84039 macos14; fa988052 macos15, macos26
+T}
+euc_kr|T{
+52563975 freebsd13.2, freebsd14.0; c1f816ad macos14; 66af2217 macos15, macos26
+T}
+euctw|T{
+d2a9a31c freebsd13.2; 8ed64218 freebsd14.0; c2f3bb3e macos14; c673dd0d macos15, macos26
+T}
+gb18030|T{
+fca9e590 freebsd13.2; dc86dd49 freebsd14.0; 9cf01388 macos14, macos15, macos26
+T}
+gb2312|T{
+86c69a7e freebsd13.2, freebsd14.0; 87f1e44c macos14; d5db0bcf macos15, macos26
+T}
+gbk|T{
+cd997cca freebsd13.2; 543dc46d freebsd14.0; 28e2c1b8 macos14, macos15, macos26
+T}
+hp_roman8|T{
+1ccb1e1e freebsd13.2, freebsd14.0; 1f59724e macos14, macos15, macos26
+T}
+iso8859_1|T{
+3f48a338 freebsd13.2, freebsd14.0; b08a4ba5 macos14, macos15, macos26
+T}
+iso8859_10|T{
+a536e061 freebsd13.2, freebsd14.0; b7bc75e0 macos14, macos15, macos26
+T}
+iso8859_11|T{
+75bb03c5 freebsd13.2, freebsd14.0; 01cd35ad macos14, macos15, macos26
+T}
+iso8859_13|T{
+e9f73657 freebsd13.2, freebsd14.0; 75a50dc5 macos14, macos15, macos26
+T}
+iso8859_14|T{
+d7e53fbb freebsd13.2, freebsd14.0; 0f0a0798 macos14, macos15, macos26
+T}
+iso8859_15|T{
+3c03cb77 freebsd13.2, freebsd14.0; bcb64cce macos14, macos15, macos26
+T}
+iso8859_16|T{
+a0952309 freebsd13.2, freebsd14.0; 984335d9 macos14, macos15, macos26
+T}
+iso8859_2|T{
+286fd451 freebsd13.2, freebsd14.0; c4fb2303 macos14, macos15, macos26
+T}
+iso8859_3|T{
+94692a20 freebsd13.2, freebsd14.0; 3296e5cf macos14, macos15, macos26
+T}
+iso8859_4|T{
+774b5dfc freebsd13.2, freebsd14.0; ae6af88a macos14, macos15, macos26
+T}
+iso8859_5|T{
+0a56506d freebsd13.2, freebsd14.0; 3fad723a macos14, macos15, macos26
+T}
+iso8859_6|T{
+0528f680 freebsd13.2, freebsd14.0; 4879b625 macos14, macos15, macos26
+T}
+iso8859_7|T{
+86fe3139 freebsd13.2, freebsd14.0; 4ab79a78 macos14, macos15, macos26
+T}
+iso8859_8|T{
+2e1c235b freebsd13.2, freebsd14.0; 51ee592e macos14, macos15, macos26
+T}
+iso8859_9|T{
+88ef4b94 freebsd13.2, freebsd14.0; f75cd316 macos14, macos15, macos26
+T}
+jis_x0201|86fbfc05, every edition
+koi8r|T{
+789b0699 freebsd13.2, freebsd14.0; ef8053b0 macos14, macos15, macos26
+T}
+koi8u|T{
+374ddce5 freebsd13.2, freebsd14.0; fe583363 macos14, macos15, macos26
+T}
+kz1048|T{
+865bd0f0 freebsd13.2, freebsd14.0; dfc710ad macos14, macos15, macos26
+T}
+latin1|T{
+3f48a338 freebsd13.2, freebsd14.0; b08a4ba5 macos14, macos15, macos26
+T}
+mac_arabic|T{
+bef3bca2 freebsd13.2, freebsd14.0; 352c3c0e macos14, macos15, macos26
+T}
+mac_centeuro|T{
+5417925b freebsd13.2, freebsd14.0; c28e3fc7 macos14, macos15, macos26
+T}
+mac_croatian|T{
+a50a1752 freebsd13.2, freebsd14.0; a98da06b macos14, macos15, macos26
+T}
+mac_cyrillic|T{
+dbb93266 freebsd13.2, freebsd14.0; 0783bb4c macos14, macos15, macos26
+T}
+mac_greek|T{
+42de4c3e freebsd13.2, freebsd14.0; 1aeb8e81 macos14, macos15, macos26
+T}
+mac_hebrew|T{
+7a85a09e freebsd13.2, freebsd14.0; 29876811 macos14, macos15, macos26
+T}
+mac_icelandic|T{
+0263ad1b freebsd13.2, freebsd14.0; 7be50f7b macos14, macos15, macos26
+T}
+mac_roman|T{
+fc6da00b freebsd13.2, freebsd14.0; f35eaf1f macos14, macos15, macos26
+T}
+mac_romanian|T{
+78e02f3c freebsd13.2, freebsd14.0; 0dcf8138 macos14, macos15, macos26
+T}
+mac_thai|T{
+3a5021a4 freebsd13.2, freebsd14.0; a53d4bba macos14, macos15, macos26
+T}
+mac_turkish|T{
+44031cc9 freebsd13.2, freebsd14.0; db336c1a macos14, macos15, macos26
+T}
+shift_jis|T{
+87df4114 freebsd13.2; 52ad7941 freebsd14.0; b5876a89 macos14; 89ecb4ce macos15; 26cd421c macos26
+T}
+shift_jis_2004|T{
+d136b037 freebsd14.0; 0d767320 macos14; 19697447 macos15; 131d6742 macos26
+T}
+viscii|T{
+e2bb30c1 freebsd13.2, freebsd14.0; 6a10abbf macos14, macos15, macos26
+T}
+.TE
+.ad
+.S P
+.TB "citrus Tables"
+.P
+The glibc tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|T{
+e54ee906 2.15, 2.19, 2.27, 2.27-i686; 2df95d49 2.30; 4991e053 2.31; 4183619a 2.35, 2.39
+T}
+cp932|T{
+7e4e2456 2.15, 2.19, 2.27, 2.27-i686; 1caedb5e 2.30; 6ad1e47f 2.31; 78083b18 2.35, 2.39
+T}
+cp936|T{
+89b930be 2.15, 2.19; bdfa604a 2.27, 2.27-i686; 66dcfe6a 2.30; 3e5df936 2.31; 0cf6dbc3 2.35, 2.39
+T}
+cp949|T{
+482be074 2.15, 2.19, 2.27, 2.27-i686; 5c256673 2.30; 3eebebd7 2.31; ca0c31c4 2.35, 2.39
+T}
+cp950|T{
+a16ba938 2.15, 2.19, 2.27, 2.27-i686; 4f6c7537 2.30; 6021a567 2.31; 8a89486c 2.35, 2.39
+T}
+cp1250|T{
+451cee76 2.15, 2.19, 2.27, 2.27-i686; a8066ea9 2.30; d3fd4464 2.31; 813a1d15 2.35, 2.39
+T}
+cp1251|T{
+306096d7 2.15, 2.19, 2.27, 2.27-i686; 90a0a83c 2.30; 943fe90d 2.31; 89df9b36 2.35, 2.39
+T}
+cp1252|T{
+fd5b92f8 2.15, 2.19, 2.27, 2.27-i686; d9ee543a 2.30; a2aee73d 2.31; 9b57c71c 2.35, 2.39
+T}
+cp1253|T{
+3c8fb18e 2.15, 2.19, 2.27, 2.27-i686; ee2db894 2.30; 239edbc4 2.31; 6e8a87fd 2.35, 2.39
+T}
+cp1254|T{
+1401a3a7 2.15, 2.19, 2.27, 2.27-i686; b5234275 2.30; de2910d3 2.31; 1d0e02d8 2.35, 2.39
+T}
+cp1255|T{
+3bdc7859 2.15, 2.19, 2.27, 2.27-i686; adecba95 2.30; 95800253 2.31, 2.35, 2.39
+T}
+cp1256|T{
+d847c21a 2.15, 2.19, 2.27, 2.27-i686; 699e6744 2.30; 3b383caa 2.31; dee75b89 2.35, 2.39
+T}
+cp1257|T{
+ea26b4ef 2.15, 2.19, 2.27, 2.27-i686; 983e3f03 2.30; 16177b6b 2.31; 8f5c92b9 2.35, 2.39
+T}
+cp1258|T{
+64f839b6 2.15, 2.19, 2.27, 2.27-i686; 4a59bb8d 2.30; 42b6cf36 2.31; ab720e60 2.35, 2.39
+T}
+cp1361|T{
+c488c552 2.15, 2.19, 2.27, 2.27-i686; e04c8da3 2.30; 959c4da5 2.31; 0a26c57b 2.35, 2.39
+T}
+cp437|T{
+f64b6e31 2.15, 2.19, 2.27, 2.27-i686; bbde72a9 2.30; d2ba587e 2.31; ac83ab11 2.35, 2.39
+T}
+cp737|T{
+e8d1a480 2.15, 2.19, 2.27, 2.27-i686; 85f68431 2.30; 29b06352 2.31; 09347fcc 2.35, 2.39
+T}
+cp775|T{
+550fa363 2.15, 2.19, 2.27, 2.27-i686; 60b68ece 2.30; 2992c5ef 2.31; 87a40244 2.35, 2.39
+T}
+cp850|T{
+bbcafd8e 2.15, 2.19, 2.27, 2.27-i686; 31902beb 2.30; 6374d230 2.31; 79178e74 2.35, 2.39
+T}
+cp852|T{
+27d3bc43 2.15, 2.19, 2.27, 2.27-i686; 52e9542b 2.30; f11d3b32 2.31; 0a8c08cc 2.35, 2.39
+T}
+cp855|T{
+699bda15 2.15, 2.19, 2.27, 2.27-i686; 1f91d669 2.30; 98dd13d7 2.31; 1e96ff0a 2.35, 2.39
+T}
+cp857|T{
+15dd5e82 2.15, 2.19, 2.27, 2.27-i686; d5726ef4 2.30; c0db7c6f 2.31; 1f321087 2.35, 2.39
+T}
+cp858|T{
+a6ad3c66 2.27, 2.27-i686; 7aa3f186 2.30; 2ae0c610 2.31; a9976cbc 2.35, 2.39
+T}
+cp860|T{
+f466ceba 2.15, 2.19, 2.27, 2.27-i686; ac91400d 2.30; 69a6ce36 2.31; 8df40160 2.35, 2.39
+T}
+cp861|T{
+1dd72f12 2.15, 2.19, 2.27, 2.27-i686; 9066c1f9 2.30; 17c923e5 2.31; 69f35deb 2.35, 2.39
+T}
+cp862|T{
+cc705916 2.15, 2.19, 2.27, 2.27-i686; dfe758b2 2.30; 4f046988 2.31; 9f0a5f67 2.35, 2.39
+T}
+cp863|T{
+f6dba9a8 2.15, 2.19, 2.27, 2.27-i686; 7e0f8b25 2.30; 2c56961b 2.31; 12ed6780 2.35, 2.39
+T}
+cp864|T{
+27d466ad 2.15, 2.19, 2.27, 2.27-i686; f4aa9c2b 2.30; e8c35de9 2.31; b11e29ef 2.35, 2.39
+T}
+cp865|T{
+ea932afa 2.15, 2.19, 2.27, 2.27-i686; b6bc701b 2.30; 94c560ac 2.31; d3d5c90a 2.35, 2.39
+T}
+cp866|T{
+639a032a 2.15, 2.19, 2.27, 2.27-i686; 2e4e5410 2.30; 6f4fe180 2.31; ba49ac2c 2.35, 2.39
+T}
+cp869|T{
+e57c80d1 2.15, 2.19, 2.27, 2.27-i686; 5133d1a7 2.30; 3404fe48 2.31; b8ab4f02 2.35, 2.39
+T}
+cp20866|T{
+71cd7b6c 2.15, 2.19, 2.27, 2.27-i686; b36ac8dd 2.30; b1c65322 2.31; 454425e0 2.35, 2.39
+T}
+cp21866|T{
+cfad1775 2.15, 2.19, 2.27, 2.27-i686; 1adb2b6d 2.30; 342e340d 2.31; a4574a85 2.35, 2.39
+T}
+cp28591|T{
+45c7debf 2.15, 2.19, 2.27, 2.27-i686; 896ab0c5 2.30; abfcf5c6 2.31; 25189c09 2.35, 2.39
+T}
+cp37|T{
+bfc44f9c 2.15, 2.19, 2.27, 2.27-i686; aacf668e 2.30; 49acf3cf 2.31; c64b61d6 2.35, 2.39
+T}
+cp1047|T{
+540bb2bc 2.15, 2.19, 2.27, 2.27-i686; fcbf391f 2.30; c8b45598 2.31; 9d036d74 2.35, 2.39
+T}
+cp1140|T{
+7bc796e8 2.15, 2.19, 2.27, 2.27-i686; 30bd39d0 2.30; 7800d26c 2.31; 1ce7ea64 2.35, 2.39
+T}
+cp1148|T{
+7a2f154b 2.15, 2.19, 2.27, 2.27-i686; f702af6a 2.30; 81d7cc8e 2.31; 4fbdf34e 2.35, 2.39
+T}
+cp10000|T{
+2eddb506 2.15, 2.19, 2.27, 2.27-i686; c6ccc1a2 2.30; e8508208 2.31; f4d48ca4 2.35, 2.39
+T}
+cp500|T{
+c1250587 2.15, 2.19, 2.27, 2.27-i686; a910d138 2.30; e6fed15a 2.31; e64dd5b9 2.35, 2.39
+T}
+cp875|T{
+80436e50 2.15, 2.19; 7cb66f32 2.27, 2.27-i686; aaee1b79 2.30; 5df30c3f 2.31; 71212001 2.35, 2.39
+T}
+cp1026|T{
+0a5532a9 2.15, 2.19, 2.27, 2.27-i686; d1e0153e 2.30; 211b2ea3 2.31; 96386b3e 2.35, 2.39
+T}
+cp1141|T{
+eebd97fa 2.15, 2.19, 2.27, 2.27-i686; 7b711736 2.30; e4c12708 2.31; 89733666 2.35, 2.39
+T}
+cp1142|T{
+f66c338f 2.15, 2.19, 2.27, 2.27-i686; 4af66534 2.30; 2fbb33f7 2.31; 6e5ad570 2.35, 2.39
+T}
+cp1143|T{
+7a47e39e 2.15, 2.19, 2.27, 2.27-i686; a31e6648 2.30; 745132f0 2.31; 67b040dc 2.35, 2.39
+T}
+cp1144|T{
+1c716319 2.15, 2.19, 2.27, 2.27-i686; c89d30be 2.30; 17da1228 2.31; 6e19c903 2.35, 2.39
+T}
+cp1145|T{
+ee5a614e 2.15, 2.19, 2.27, 2.27-i686; 272f96e1 2.30; 315e2f82 2.31; 97849c6f 2.35, 2.39
+T}
+cp1146|T{
+19acd573 2.15, 2.19, 2.27, 2.27-i686; 5a8e726c 2.30; 444362bb 2.31; 7c1361ed 2.35, 2.39
+T}
+cp1147|T{
+1f18216d 2.15, 2.19, 2.27, 2.27-i686; acd03103 2.30; 3dea497d 2.31; 3ce50982 2.35, 2.39
+T}
+cp1149|T{
+b55829cb 2.15, 2.19, 2.27, 2.27-i686; 4382d4ab 2.30; 048d8a85 2.31; 83d1ad96 2.35, 2.39
+T}
+cp10007|T{
+331033f3 2.15, 2.19, 2.27, 2.27-i686; 6d948b74 2.30; 871ee3ce 2.31; ce9b3e16 2.35, 2.39
+T}
+cp10017|T{
+331033f3 2.15, 2.19, 2.27, 2.27-i686; 6d948b74 2.30; 871ee3ce 2.31; ce9b3e16 2.35, 2.39
+T}
+cp10029|T{
+49a5a6fe 2.15, 2.19, 2.27, 2.27-i686; 94ed39b5 2.30; 3b273ffe 2.31; 047acf70 2.35, 2.39
+T}
+cp10079|T{
+7d9370ae 2.15, 2.19, 2.27, 2.27-i686; 6da4e533 2.30; 76e96108 2.31; c248f794 2.35, 2.39
+T}
+cp20127|T{
+8c5d711b 2.15, 2.19, 2.27, 2.27-i686; 613540c0 2.30; 1c892085 2.31; 2961720c 2.35, 2.39
+T}
+cp28592|T{
+e89253ae 2.15, 2.19, 2.27, 2.27-i686; beae8180 2.30; 8cc98498 2.31; b3f49426 2.35, 2.39
+T}
+cp28593|T{
+b34ec33a 2.15, 2.19, 2.27, 2.27-i686; d786e1c0 2.30; 53fcc74e 2.31; f77d180c 2.35, 2.39
+T}
+cp28594|T{
+8a55c2e2 2.15, 2.19, 2.27, 2.27-i686; 926e1812 2.30; 66218049 2.31; b13eda8e 2.35, 2.39
+T}
+cp28595|T{
+663cbeb2 2.15, 2.19, 2.27, 2.27-i686; 70b19603 2.30; 33521a64 2.31; 6f04cd39 2.35, 2.39
+T}
+cp28596|T{
+e0c35bd3 2.15, 2.19, 2.27, 2.27-i686; ef2bd2dc 2.30; 58ee105f 2.31; c557d1e6 2.35, 2.39
+T}
+cp28597|T{
+069a4be0 2.15, 2.19, 2.27, 2.27-i686; 825a28dc 2.30; 3a0620e3 2.31; db114bff 2.35, 2.39
+T}
+cp28598|T{
+6d087b38 2.15, 2.19, 2.27, 2.27-i686; 1d842c9a 2.30; 67de512f 2.31; eda30e2d 2.35, 2.39
+T}
+cp28599|T{
+f754891c 2.15, 2.19, 2.27, 2.27-i686; 455917d0 2.30; f0bf895e 2.31; 9988a589 2.35, 2.39
+T}
+cp28603|T{
+6592814f 2.15, 2.19, 2.27, 2.27-i686; 871e7c1b 2.30; ea849875 2.31; 527a6791 2.35, 2.39
+T}
+cp28605|T{
+e7ec5d4a 2.15, 2.19, 2.27, 2.27-i686; f428d087 2.30; 8d5801fd 2.31; c4775fea 2.35, 2.39
+T}
+ascii|T{
+8c5d711b 2.15, 2.19, 2.27, 2.27-i686; 613540c0 2.30; 1c892085 2.31; 2961720c 2.35, 2.39
+T}
+big5|T{
+a16ba938 2.15, 2.19, 2.27, 2.27-i686; 4f6c7537 2.30; 6021a567 2.31; 8a89486c 2.35, 2.39
+T}
+dec_mcs|T{
+43e7b85a 2.15, 2.19, 2.27, 2.27-i686; 48a8a515 2.30; dae56089 2.31; 2d6b284e 2.35, 2.39
+T}
+euc_jp|T{
+8a95056a 2.15, 2.19, 2.27, 2.27-i686; 0062f151 2.30; 51106f05 2.31; eded752f 2.35, 2.39
+T}
+euc_kr|T{
+64fa4f53 2.15, 2.19; b39cb3bc 2.27, 2.27-i686; afeb98b9 2.30; e4c37d8b 2.31; ec38df95 2.35, 2.39
+T}
+euctw|T{
+ab9182b4 2.15, 2.19, 2.27, 2.27-i686; 41f9b5d5 2.30; e776975b 2.31; 7e3a00cc 2.35, 2.39
+T}
+gb18030|T{
+6e4846ae 2.15; 894370bb 2.19, 2.27, 2.27-i686, 2.30, 2.31, 2.35; f1c84dc0 2.39
+T}
+gb2312|T{
+f55d953c 2.15, 2.19, 2.27, 2.27-i686; a9b2202d 2.30; eae006dc 2.31; 2fcb198a 2.35, 2.39
+T}
+gbk|T{
+89b930be 2.15, 2.19; bdfa604a 2.27, 2.27-i686; 66dcfe6a 2.30; 3e5df936 2.31; 0cf6dbc3 2.35, 2.39
+T}
+hp_roman8|T{
+d58137dc 2.15, 2.19, 2.27, 2.27-i686; 0d6b774a 2.30; c4073ace 2.31; ebf7c8de 2.35, 2.39
+T}
+iso8859_1|T{
+45c7debf 2.15, 2.19, 2.27, 2.27-i686; 896ab0c5 2.30; abfcf5c6 2.31; 25189c09 2.35, 2.39
+T}
+iso8859_10|T{
+9f99fa26 2.15, 2.19, 2.27, 2.27-i686; 0452f070 2.30; 0a3f5462 2.31; 6127cdbc 2.35, 2.39
+T}
+iso8859_11|T{
+7c098931 2.15, 2.19, 2.27, 2.27-i686; ee38b8ec 2.30; 646da0a9 2.31; c48e97ed 2.35, 2.39
+T}
+iso8859_13|T{
+6592814f 2.15, 2.19, 2.27, 2.27-i686; 871e7c1b 2.30; ea849875 2.31; 527a6791 2.35, 2.39
+T}
+iso8859_14|T{
+3279cdc3 2.15, 2.19, 2.27, 2.27-i686; 77dec4c9 2.30; 8bb0f47c 2.31; 7e353852 2.35, 2.39
+T}
+iso8859_15|T{
+e7ec5d4a 2.15, 2.19, 2.27, 2.27-i686; f428d087 2.30; 8d5801fd 2.31; c4775fea 2.35, 2.39
+T}
+iso8859_16|T{
+c143669a 2.15, 2.19, 2.27, 2.27-i686; 11797506 2.30; 6595420c 2.31; 89af9d0e 2.35, 2.39
+T}
+iso8859_2|T{
+e89253ae 2.15, 2.19, 2.27, 2.27-i686; beae8180 2.30; 8cc98498 2.31; b3f49426 2.35, 2.39
+T}
+iso8859_3|T{
+b34ec33a 2.15, 2.19, 2.27, 2.27-i686; d786e1c0 2.30; 53fcc74e 2.31; f77d180c 2.35, 2.39
+T}
+iso8859_4|T{
+8a55c2e2 2.15, 2.19, 2.27, 2.27-i686; 926e1812 2.30; 66218049 2.31; b13eda8e 2.35, 2.39
+T}
+iso8859_5|T{
+663cbeb2 2.15, 2.19, 2.27, 2.27-i686; 70b19603 2.30; 33521a64 2.31; 6f04cd39 2.35, 2.39
+T}
+iso8859_6|T{
+e0c35bd3 2.15, 2.19, 2.27, 2.27-i686; ef2bd2dc 2.30; 58ee105f 2.31; c557d1e6 2.35, 2.39
+T}
+iso8859_7|T{
+069a4be0 2.15, 2.19, 2.27, 2.27-i686; 825a28dc 2.30; 3a0620e3 2.31; db114bff 2.35, 2.39
+T}
+iso8859_8|T{
+6d087b38 2.15, 2.19, 2.27, 2.27-i686; 1d842c9a 2.30; 67de512f 2.31; eda30e2d 2.35, 2.39
+T}
+iso8859_9|T{
+f754891c 2.15, 2.19, 2.27, 2.27-i686; 455917d0 2.30; f0bf895e 2.31; 9988a589 2.35, 2.39
+T}
+koi8r|T{
+71cd7b6c 2.15, 2.19, 2.27, 2.27-i686; b36ac8dd 2.30; b1c65322 2.31; 454425e0 2.35, 2.39
+T}
+koi8u|T{
+cfad1775 2.15, 2.19, 2.27, 2.27-i686; 1adb2b6d 2.30; 342e340d 2.31; a4574a85 2.35, 2.39
+T}
+kz1048|T{
+f3f346f0 2.15, 2.19, 2.27, 2.27-i686; 77cfffab 2.30; 7efcca0c 2.31; 6768138b 2.35, 2.39
+T}
+latin1|T{
+45c7debf 2.15, 2.19, 2.27, 2.27-i686; 896ab0c5 2.30; abfcf5c6 2.31; 25189c09 2.35, 2.39
+T}
+mac_centeuro|T{
+49a5a6fe 2.15, 2.19, 2.27, 2.27-i686; 94ed39b5 2.30; 3b273ffe 2.31; 047acf70 2.35, 2.39
+T}
+mac_cyrillic|T{
+331033f3 2.15, 2.19, 2.27, 2.27-i686; 6d948b74 2.30; 871ee3ce 2.31; ce9b3e16 2.35, 2.39
+T}
+mac_icelandic|T{
+7d9370ae 2.15, 2.19, 2.27, 2.27-i686; 6da4e533 2.30; 76e96108 2.31; c248f794 2.35, 2.39
+T}
+mac_roman|T{
+2eddb506 2.15, 2.19, 2.27, 2.27-i686; c6ccc1a2 2.30; e8508208 2.31; f4d48ca4 2.35, 2.39
+T}
+shift_jis|T{
+4dd85222 2.15, 2.19, 2.27, 2.27-i686; 7255864d 2.30; 75b85c7e 2.31; f0bc5bb0 2.35, 2.39
+T}
+t61|T{
+c4b6b5dd 2.15, 2.19, 2.27, 2.27-i686; 793c7b5b 2.30; 27cd1a1a 2.31; 5d47846d 2.35, 2.39
+T}
+viscii|T{
+c90a7c72 2.15, 2.19, 2.27, 2.27-i686; b0770be4 2.30; b56b3507 2.31; 3e5251ed 2.35, 2.39
+T}
+.TE
+.ad
+.S P
+.TB "glibc Tables"
+.P
+The icu tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|e9ffc1da, every edition
+cp932|956620a3, every edition
+cp936|60e8b306, every edition
+cp949|4e68fd80, every edition
+cp950|8ec72580, every edition
+cp1250|5dd68a01, every edition
+cp1251|d576c18a, every edition
+cp1252|69fe7a68, every edition
+cp1253|fe2c94c4, every edition
+cp1254|03db0a53, every edition
+cp1255|aa1fc539, every edition
+cp1256|24b63fd4, every edition
+cp1257|10f22d1f, every edition
+cp1258|89686be6, every edition
+cp437|5ef82cd6, every edition
+cp737|bb3d4bbe, every edition
+cp775|ac0d2779, every edition
+cp850|80bd843d, every edition
+cp852|ea212060, every edition
+cp855|7cc18744, every edition
+cp857|10090300, every edition
+cp858|2fcd3830, every edition
+cp860|b0c0e9b2, every edition
+cp861|d8003f88, every edition
+cp862|14b0abc2, every edition
+cp863|e93ff9e9, every edition
+cp864|d5d09d62, every edition
+cp865|70add4dd, every edition
+cp866|a99feb47, every edition
+cp869|359dff5e, every edition
+cp20866|628d7e30, every edition
+cp21866|43106b94, every edition
+cp28591|2461b559, every edition
+cp37|49f0d8d7, every edition
+cp1047|bb98abb2, every edition
+cp1140|90a548f7, every edition
+cp1148|277e7a36, every edition
+cp10000|120b7c9c, every edition
+cp500|73d6307b, every edition
+cp720|7f466213, every edition
+cp875|a50341c4, every edition
+cp1026|27160ff0, every edition
+cp1141|afb68e3a, every edition
+cp1142|af9d0e96, every edition
+cp1143|85c04ec4, every edition
+cp1144|88bbd6c6, every edition
+cp1145|7ae1c819, every edition
+cp1146|30519432, every edition
+cp1147|c1b28bd7, every edition
+cp1149|ef88544f, every edition
+cp10006|3a1441a5, every edition
+cp10007|e3730b08, every edition
+cp10017|e3730b08, every edition
+cp10029|ef82043d, every edition
+cp10081|d7dfd6f5, every edition
+cp20127|4d995c67, every edition
+cp28592|3b6a5426, every edition
+cp28593|0b6ea23f, every edition
+cp28594|faa2fb9f, every edition
+cp28595|90056c14, every edition
+cp28596|4d3375c8, every edition
+cp28597|89f85adf, every edition
+cp28598|58b124c0, every edition
+cp28599|6dbaa0ad, every edition
+cp28603|36655879, every edition
+cp28605|73c9e64b, every edition
+ascii|4d995c67, every edition
+big5|8ec72580, every edition
+euc_jp|1e23e757, every edition
+euc_kr|a391eb32, every edition
+euctw|5c95d838, every edition
+gb18030|2c0cc3e7, every edition
+gb2312|8fb83dc9, every edition
+gbk|60e8b306, every edition
+hp_roman8|37ec1ea2, every edition
+iso8859_1|2461b559, every edition
+iso8859_10|30f2f189, every edition
+iso8859_11|337e8ec3, every edition
+iso8859_13|36655879, every edition
+iso8859_14|9f10694a, every edition
+iso8859_15|73c9e64b, every edition
+iso8859_16|a7f1a1b4 macos14
+iso8859_2|3b6a5426, every edition
+iso8859_3|0b6ea23f, every edition
+iso8859_4|faa2fb9f, every edition
+iso8859_5|90056c14, every edition
+iso8859_6|4d3375c8, every edition
+iso8859_7|89f85adf, every edition
+iso8859_8|58b124c0, every edition
+iso8859_9|6dbaa0ad, every edition
+koi8r|628d7e30, every edition
+koi8u|43106b94, every edition
+latin1|2461b559, every edition
+mac_centeuro|ef82043d, every edition
+mac_cyrillic|e3730b08, every edition
+mac_greek|3a1441a5, every edition
+mac_roman|120b7c9c, every edition
+mac_turkish|d7dfd6f5, every edition
+shift_jis|956620a3, every edition
+.TE
+.ad
+.S P
+.TB "icu Tables"
+.P
+The java tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|T{
+959f06a3 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp932|T{
+bf2f0494 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp936|T{
+e8230cb4 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp949|T{
+a5c310c8 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp950|T{
+616f6c3f 1.8.0_362, 9.0.4, 10.0.2, 12.0.2, 13.0.2; d95ce690 11.0.19, 11.0.25, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1250|T{
+e4ae7b5b 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1251|T{
+46948fad 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1252|T{
+e07fd853 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1253|T{
+509516a5 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1254|T{
+df261051 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1255|T{
+759e6959 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1256|T{
+73c0e82e 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1257|T{
+c5e7d590 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1258|T{
+24af665b 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1361|T{
+875c5cc1 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp437|T{
+73541eec 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp737|T{
+7eb6f830 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp775|T{
+ff2fb7c6 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp850|T{
+8eaf27dd 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp852|T{
+1cff30ce 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp855|T{
+0e7782ca 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp857|T{
+71e0d071 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp858|T{
+16b896a8 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp860|T{
+83a6aa01 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp861|T{
+6bf23aed 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp862|T{
+26e1844d 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp863|T{
+fd7ecdc0 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp864|T{
+12143142 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2; 622f9692 20.0.2
+T}
+cp865|T{
+8553f418 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp866|T{
+2372d0ab 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp869|T{
+f018671d 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp20866|T{
+6a53f932 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp21866|T{
+a2f2aab9 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28591|T{
+6d2a4547 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp37|T{
+abf3264a 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1047|T{
+92a35d46 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1140|T{
+47f06fa4 1.8.0_362, 9.0.4; 1abd8a84 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1148|T{
+cb2ccdbc 1.8.0_362, 9.0.4; 6d99fe40 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10000|T{
+04257453 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp500|T{
+eb2d06e9 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp875|T{
+13e6fd48 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1026|T{
+d38a129f 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1141|T{
+f2077a48 1.8.0_362, 9.0.4; f0ea005e 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1142|T{
+0aaee19b 1.8.0_362, 9.0.4; c0312e25 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1143|T{
+1ac4d745 1.8.0_362, 9.0.4; 37fbd57e 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1144|T{
+8c3e32ed 1.8.0_362, 9.0.4; 2c60eae6 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1145|T{
+6b1bc552 1.8.0_362, 9.0.4; 8e730360 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1146|T{
+14a5f28c 1.8.0_362, 9.0.4; 42cfa755 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1147|T{
+bd56c9dd 1.8.0_362, 9.0.4; 8daede44 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp1149|T{
+a4f4103f 1.8.0_362, 9.0.4; bd7a6c28 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10004|T{
+14838fdb 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10005|T{
+3594d234 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10006|T{
+757d6be7 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10007|T{
+24fef7bb 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10010|T{
+6afb1bab 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10017|T{
+996314fa 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10021|T{
+972483c2 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10029|T{
+3b6ff59e 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10079|T{
+ed11e416 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10081|T{
+dd360e68 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp10082|T{
+564900e0 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp20127|T{
+4e95a1a5 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28592|T{
+a789d807 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28593|T{
+2e225129 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28594|T{
+64a8dff8 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28595|T{
+1c6cce69 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28596|T{
+d81f1284 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28597|T{
+d9fdb332 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28598|T{
+275ca4c6 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28599|T{
+bd1240bf 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28603|T{
+bddb1d00 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+cp28605|T{
+8ab56e63 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+ascii|T{
+4e95a1a5 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+big5|T{
+b497ca2b 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+euc_jp|T{
+37200c7c 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+euc_kr|T{
+1e2e3221 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+euctw|T{
+876a15c7 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+gb18030|T{
+2cdb1dc8 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 12.0.2, 13.0.2, 15.0.2, 18.0.2, 21-gb2000; eb01eb2b 11.0.25, 17.0.18, 20.0.2
+T}
+gb2312|T{
+d697287d 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+gbk|170b17dd, every edition
+iso8859_1|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_11|T{
+aa99cbc5 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_13|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_15|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_16|T{
+hx 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_2|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_3|T{
+2e225129 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_4|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_5|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_6|T{
+d81f1284 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_7|T{
+d9fdb332 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_8|T{
+275ca4c6 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+iso8859_9|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+jis_x0201|T{
+a4b71a32 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+koi8r|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+koi8u|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+latin1|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_arabic|T{
+14838fdb 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_centeuro|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_croatian|T{
+564900e0 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_cyrillic|T{
+24fef7bb 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_greek|T{
+757d6be7 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_hebrew|T{
+3594d234 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_icelandic|T{
+ed11e416 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_roman|T{
+hx 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_romanian|T{
+6afb1bab 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_thai|T{
+972483c2 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+mac_turkish|T{
+dd360e68 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+shift_jis|T{
+4a653acc 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+shift_jis_2004|T{
+e316c21f 1.8.0_362, 9.0.4, 10.0.2, 11.0.19, 11.0.25, 12.0.2, 13.0.2, 15.0.2, 17.0.18, 18.0.2, 20.0.2
+T}
+.TE
+.ad
+.S P
+.TB "java Tables"
+.P
+The libiconv tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|T{
+3b2341e4 1.7; 6708bd46 1.8; 94da7fb4 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 453509b7 1.18
+T}
+cp932|T{
+62d01be7 1.7; c72d6025 1.8; b42a5b6e 1.9.1, 1.10; be3dc8c6 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 96536fbb 1.18
+T}
+cp936|T{
+7bc05960 1.7; 708a3fbf 1.8; b19fae59 1.9.1, 1.10; dfacf041 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; ad79eeff 1.18
+T}
+cp949|T{
+fbadf27a 1.7; ba788d70 1.8; a79bad1e 1.9.1, 1.10; 5cfc19f6 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; f4c41e71 1.18
+T}
+cp950|T{
+42648cc7 1.7; 4fb967a4 1.8; bea57762 1.9.1, 1.10; 6dae5f1e 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; b28dcea6 1.18
+T}
+cp1250|T{
+f2a5ee1c 1.7; 32e1d52d 1.8; f4551ffa 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 73dd6f19 1.18
+T}
+cp1251|T{
+772fc687 1.7; 3eb91830 1.8; cf3dd5cd 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; e086f1cc 1.18
+T}
+cp1252|T{
+7c96d167 1.7; c2d73792 1.8; 3fb23ca1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; cbbeed11 1.18
+T}
+cp1253|T{
+68b9d552 1.7; 99eea87d 1.8; 6aa37017 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; af8ab623 1.18
+T}
+cp1254|T{
+3321c6c8 1.7; 366310ec 1.8; dca8c6de 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; f7d59110 1.18
+T}
+cp1255|T{
+c3cf2692 1.7; 11d1c377 1.8; 27ec313f 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7; be907bf4 1.15, 1.17; c80f3876 1.18
+T}
+cp1256|T{
+5b5dc8e3 1.7; 3588bb48 1.8; 26dbded6 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; d1e0330e 1.18
+T}
+cp1257|T{
+419f9d96 1.7; 3ef792b2 1.8; ed6039f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 04f6928a 1.18
+T}
+cp1258|T{
+9bccfdce 1.7; 3f3b9dcd 1.8; 1845a8df 1.9.1, 1.10, 1.11, 1.12, 1.13, macos10.7; d43f31e0 1.14, 1.15, 1.17; 622881b1 1.18
+T}
+cp1361|T{
+755fdb0e 1.7; 70cec35c 1.8; 35422f0a 1.9.1, 1.10, 1.11, macos10.7; 26fb2c75 1.12, 1.13, 1.14, 1.15, 1.17; 42aea060 1.18
+T}
+cp437|T{
+3d94c893 1.8; 104413e8 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 9cc22059 1.18
+T}
+cp737|T{
+43e64502 1.8; 0b62ca3a 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 29ef30f6 1.18
+T}
+cp775|T{
+6a12346a 1.8; 54d2993f 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; efd53b82 1.18
+T}
+cp850|T{
+9b1faad9 1.7; 8346ee06 1.8; 172bc0d9 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; a873247b 1.18
+T}
+cp852|T{
+4abc2cb4 1.8; 6f151f5e 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 857e2382 1.18
+T}
+cp855|T{
+bd7ae719 1.8; 753f602c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 2dee2acd 1.18
+T}
+cp857|T{
+c4935b9d 1.8; 89b32b62 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7235cac8 1.18
+T}
+cp858|T{
+d01b1082 1.8; ee1b111f 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; c0b2e4db 1.18
+T}
+cp860|T{
+fd7213ae 1.8; 4de23627 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 656d4248 1.18
+T}
+cp861|T{
+79a8529e 1.8; b36bef9d 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; f376d14b 1.18
+T}
+cp862|T{
+cfebd6e6 1.7; 54eb808b 1.8; 4c816c23 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; d972b5e6 1.18
+T}
+cp863|T{
+15fc2c92 1.8; c78fdc56 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 6245d189 1.18
+T}
+cp864|T{
+e7cd1e0b 1.8; 5618d6b4 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 417bde41 1.18
+T}
+cp865|T{
+b88d4840 1.8; f2b1a7b5 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; be108511 1.18
+T}
+cp866|T{
+7765980a 1.7; 3255b89e 1.8; 7520267f 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 176c47bb 1.18
+T}
+cp869|T{
+bfb44b2e 1.8; a2ea5386 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 18d57f19 1.18
+T}
+cp20866|T{
+f1b43fca 1.7; 23f65d8e 1.8; b00ed3df 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; cc4e72e9 1.18
+T}
+cp21866|T{
+f260d021 1.7; 16f8df67 1.8; 0334642c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 28976eff 1.18
+T}
+cp28591|T{
+654c518b 1.7; 98e9fbcc 1.8; 1f068373 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7256fedd 1.18
+T}
+cp37|b459c02b 1.17; 429020b0 1.18
+cp1047|e029fb02 1.17; dd7b7e5a 1.18
+cp1140|40093326 1.17; 0fe0ccd3 1.18
+cp1148|435eda5c 1.17; efe03c17 1.18
+cp10000|T{
+83ddc2e1 1.7; cf3822c0 1.8; 811db5ce 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.17; 9f2a74d1 macos10.7; 3734305f 1.18
+T}
+cp500|a6f527d6 1.17; db9b0886 1.18
+cp875|fdd27384 1.17; a54e6b51 1.18
+cp1026|15f93632 1.17; b4d98c66 1.18
+cp1141|085e80c5 1.17; 9e6bddec 1.18
+cp1142|cf3aa69f 1.17; 91d5ebd7 1.18
+cp1143|44e3d4d1 1.17; 676df799 1.18
+cp1144|3b74f8ad 1.17; e704d08f 1.18
+cp1145|c880917e 1.17; b1453785 1.18
+cp1146|ac0275a4 1.17; 90690fc9 1.18
+cp1147|db3505ca 1.17; ffd2fc7b 1.18
+cp1149|cdb7b8a9 1.17; a9abd7b8 1.18
+cp10004|T{
+875212fb 1.7; 87b1abe0 1.8; 9b3ab4e3 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 2c8b758f 1.18
+T}
+cp10005|T{
+15012510 1.7; b188086b 1.8; 21d07eb0 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 81763ddc 1.18
+T}
+cp10006|T{
+b4368717 1.7; c8f32592 1.8; 7ea636f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 86dbe020 1.18
+T}
+cp10007|T{
+b3d46be8 1.7; d2dc8f77 1.8; acf45962 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; bded546d 1.18
+T}
+cp10010|T{
+43452083 1.7; 8c71ac01 1.8; eae316bb 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 170a3214 1.18
+T}
+cp10017|T{
+24d69094 1.7; 2395da8d 1.8; daa8055c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 810138ec 1.18
+T}
+cp10021|T{
+39cd1c56 1.7; 99a25e79 1.8; e9bdff92 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; ab4589ba 1.18
+T}
+cp10029|T{
+d553e28b 1.7; 1cb42fb4 1.8; b7e92aa0 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 4bbd47ce 1.18
+T}
+cp10079|T{
+ee4499dd 1.7; d43920ce 1.8; d2c40207 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 050cdcfd 1.18
+T}
+cp10081|T{
+60618fe1 1.7; 79e16d5c 1.8; 8c4af4f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; afe39351 1.18
+T}
+cp10082|T{
+8fff5f21 1.7; 0a19a815 1.8; 96e1250d 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 1a6bbc5f 1.18
+T}
+cp20127|T{
+1defbc74 1.7; c9bbe7cb 1.8; acf1bb36 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 68ecc28d 1.18
+T}
+cp28592|T{
+931f704c 1.7; 2988fdad 1.8; b2215766 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 344d22ac 1.18
+T}
+cp28593|T{
+a4a6ced4 1.7; 7f1de5df 1.8; 226d3475 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 749b8b15 1.18
+T}
+cp28594|T{
+462f591f 1.7; 30564711 1.8; 49beeab7 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; c4377fe9 1.18
+T}
+cp28595|T{
+dd9f7830 1.7; a1f80ca6 1.8; c2cb8011 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 18ac553f 1.18
+T}
+cp28596|T{
+282a1831 1.7; 26c9da29 1.8; af7eb5e8 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; e4a4aeb2 1.18
+T}
+cp28597|T{
+d2063a0e 1.7; 6816a8c7 1.8; b94b3133 1.9.1; f5aefdfc 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; a6734167 1.18
+T}
+cp28598|T{
+053a1a29 1.7; 3fb5b264 1.8; d06d0261 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; bb01eb75 1.18
+T}
+cp28599|T{
+4557e2df 1.7; e6c63b19 1.8; b63745c9 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 5e5fae5d 1.18
+T}
+cp28603|T{
+f351e7bc 1.7; ce354686 1.8; e7fbb023 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7c7ebb09 1.18
+T}
+cp28605|T{
+d8f82ba4 1.7; 8fc00d7c 1.8; 536fd86c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 1f802b95 1.18
+T}
+ascii|T{
+1defbc74 1.7; c9bbe7cb 1.8; acf1bb36 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 68ecc28d 1.18
+T}
+big5|T{
+4d8ee662 1.7; 7008b58a 1.8; 959a2287 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 6faf44f1 1.18
+T}
+euc_jis_2004|T{
+cd11b687 1.13, 1.14, 1.15, 1.17; 6bc3f8fd 1.18
+T}
+euc_jp|T{
+ccf85efd 1.7; 08ae14d3 1.8; c754496c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; bbcf8e91 1.18
+T}
+euc_kr|T{
+4e420ce2 1.7; 9127715f 1.8; d5476543 1.9.1, 1.10, 1.11, macos10.7; 58b9472c 1.12, 1.13, 1.14, 1.15, 1.17; ff63110d 1.18
+T}
+euctw|T{
+9c00d976 1.7; b85aeb30 1.8; c793f964 1.9.1; 8829af2b 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; e5f6a2a6 1.18
+T}
+gb18030|T{
+4357625d 1.7; 060e4db6 1.8, 1.9.1, 1.10; 29c5be4f 1.11, 1.12, 1.13, macos10.7; 8b3c79b0 1.14; 4cb11921 1.15, 1.17; 3df955fc 1.18
+T}
+gb2312|T{
+6e539143 1.7; 404305f3 1.8; 243e8905 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 4aa22933 1.18
+T}
+gbk|T{
+7bc05960 1.7; 708a3fbf 1.8; b19fae59 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; a1ad4e2f 1.18
+T}
+hp_roman8|T{
+57813bda 1.7; 4bd59773 1.8; 7181625b 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; fb5d5f60 1.18
+T}
+iso8859_1|T{
+654c518b 1.7; 98e9fbcc 1.8; 1f068373 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7256fedd 1.18
+T}
+iso8859_10|T{
+8fdd2dfc 1.7; bd070d86 1.8; 83492a1f 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 9713fa70 1.18
+T}
+iso8859_11|T{
+4b94b511 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 744fe22f 1.18
+T}
+iso8859_13|T{
+f351e7bc 1.7; ce354686 1.8; e7fbb023 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7c7ebb09 1.18
+T}
+iso8859_14|T{
+8e21b9de 1.7; cb2bae45 1.8; c3ed7464 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 6cd1064b 1.18
+T}
+iso8859_15|T{
+d8f82ba4 1.7; 8fc00d7c 1.8; 536fd86c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 1f802b95 1.18
+T}
+iso8859_16|T{
+a7bcefa9 1.7; f2a4f3dc 1.8; 59705996 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 62bf9f7a 1.18
+T}
+iso8859_2|T{
+931f704c 1.7; 2988fdad 1.8; b2215766 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 344d22ac 1.18
+T}
+iso8859_3|T{
+a4a6ced4 1.7; 7f1de5df 1.8; 226d3475 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 749b8b15 1.18
+T}
+iso8859_4|T{
+462f591f 1.7; 30564711 1.8; 49beeab7 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; c4377fe9 1.18
+T}
+iso8859_5|T{
+dd9f7830 1.7; a1f80ca6 1.8; c2cb8011 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 18ac553f 1.18
+T}
+iso8859_6|T{
+282a1831 1.7; 26c9da29 1.8; af7eb5e8 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; e4a4aeb2 1.18
+T}
+iso8859_7|T{
+d2063a0e 1.7; 6816a8c7 1.8; b94b3133 1.9.1; f5aefdfc 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; a6734167 1.18
+T}
+iso8859_8|T{
+053a1a29 1.7; 3fb5b264 1.8; d06d0261 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; bb01eb75 1.18
+T}
+iso8859_9|T{
+4557e2df 1.7; e6c63b19 1.8; b63745c9 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 5e5fae5d 1.18
+T}
+jis_x0201|T{
+ee160d60 1.7; 3b30a247 1.8; 4bee32b2 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 9dbef414 1.18
+T}
+koi8r|T{
+f1b43fca 1.7; 23f65d8e 1.8; b00ed3df 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; cc4e72e9 1.18
+T}
+koi8u|T{
+f260d021 1.7; 16f8df67 1.8; 0334642c 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 28976eff 1.18
+T}
+kz1048|T{
+cf8c94da 1.12, 1.13, 1.14, 1.15, 1.17; 23f8d8dc 1.18
+T}
+latin1|T{
+654c518b 1.7; 98e9fbcc 1.8; 1f068373 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 7256fedd 1.18
+T}
+mac_arabic|T{
+875212fb 1.7; 87b1abe0 1.8; 9b3ab4e3 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 2c8b758f 1.18
+T}
+mac_centeuro|T{
+d553e28b 1.7; 1cb42fb4 1.8; b7e92aa0 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 4bbd47ce 1.18
+T}
+mac_croatian|T{
+8fff5f21 1.7; 0a19a815 1.8; 96e1250d 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 1a6bbc5f 1.18
+T}
+mac_cyrillic|T{
+b3d46be8 1.7; d2dc8f77 1.8; acf45962 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; bded546d 1.18
+T}
+mac_greek|T{
+b4368717 1.7; c8f32592 1.8; 7ea636f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 86dbe020 1.18
+T}
+mac_hebrew|T{
+15012510 1.7; b188086b 1.8; 21d07eb0 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 81763ddc 1.18
+T}
+mac_icelandic|T{
+ee4499dd 1.7; d43920ce 1.8; d2c40207 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 050cdcfd 1.18
+T}
+mac_roman|T{
+83ddc2e1 1.7; cf3822c0 1.8; 811db5ce 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 1.17; 9f2a74d1 macos10.7; 3734305f 1.18
+T}
+mac_romanian|T{
+43452083 1.7; 8c71ac01 1.8; eae316bb 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; 170a3214 1.18
+T}
+mac_thai|T{
+39cd1c56 1.7; 99a25e79 1.8; e9bdff92 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; ab4589ba 1.18
+T}
+mac_turkish|T{
+60618fe1 1.7; 79e16d5c 1.8; 8c4af4f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; afe39351 1.18
+T}
+shift_jis|T{
+f54c1afd 1.7; dd813369 1.8; 7d0605f1 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; ccb71fc8 1.18
+T}
+shift_jis_2004|T{
+124c3a92 1.13, 1.14, 1.15, 1.17; de0e3fc5 1.18
+T}
+viscii|T{
+add917e1 1.7; d452fe6d 1.8; f01496c7 1.9.1, 1.10, 1.11, 1.12, 1.13, 1.14, macos10.7, 1.15, 1.17; c111181a 1.18
+T}
+.TE
+.ad
+.S P
+.TB "libiconv Tables"
+.P
+The musl tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp932|6f53d313 1.2.5; ffc4bd2f 1.2.6
+cp1250|57102d9c, every edition
+cp1251|d5b75fc5, every edition
+cp1252|bc4aeaee, every edition
+cp1253|db32408a, every edition
+cp1254|6639e94d, every edition
+cp1255|59e06d4e, every edition
+cp1256|6848002f, every edition
+cp1257|ddb35fe5, every edition
+cp1258|72d984e5, every edition
+cp437|98b68868, every edition
+cp850|d99f1aec, every edition
+cp858|13a9f2f9 1.2.6
+cp866|a76277de, every edition
+cp20866|2e2b2e07, every edition
+cp21866|e9663814, every edition
+cp28591|596a5bc4, every edition
+cp1047|f170a088, every edition
+cp20127|fe4b277e, every edition
+cp28592|6f6d735f, every edition
+cp28593|00bcb101, every edition
+cp28594|4413ac8a, every edition
+cp28595|75f37ab5, every edition
+cp28596|3cfd88e1, every edition
+cp28597|0bf345af, every edition
+cp28598|4bd6b1f4, every edition
+cp28599|7e40e877, every edition
+cp28603|e770e916, every edition
+cp28605|1ca4fc03, every edition
+ascii|fe4b277e, every edition
+euc_jp|52f490ce, every edition
+iso8859_1|596a5bc4, every edition
+iso8859_10|523c9bb5, every edition
+iso8859_11|1078a8eb, every edition
+iso8859_13|e770e916, every edition
+iso8859_14|8666ebb0, every edition
+iso8859_15|1ca4fc03, every edition
+iso8859_16|b7d3bceb, every edition
+iso8859_2|6f6d735f, every edition
+iso8859_3|00bcb101, every edition
+iso8859_4|4413ac8a, every edition
+iso8859_5|75f37ab5, every edition
+iso8859_6|3cfd88e1, every edition
+iso8859_7|0bf345af, every edition
+iso8859_8|4bd6b1f4, every edition
+iso8859_9|7e40e877, every edition
+koi8r|2e2b2e07, every edition
+koi8u|e9663814, every edition
+latin1|596a5bc4, every edition
+shift_jis|T{
+4aed4c21 1.1.24; 6f53d313 1.2.5; ffc4bd2f 1.2.6
+T}
+.TE
+.ad
+.S P
+.TB "musl Tables"
+.P
+The mysql tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp932|T{
+9ae91f59 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 16267d12 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp1250|T{
+5f09ad36 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 20503418 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp1251|T{
+b8829d13 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.5.0; 21448a88 5.1.55; 54a11261 5.5.3; 171b381f 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp1252|T{
+1a287450 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 32c50a14 5.5.3, 5.5.9, 5.5.11, 5.5.46; ce76d701 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp1256|T{
+81d8dd23 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; d3e94279 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp1257|T{
+68b7a9b5 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; b70b0235 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp850|T{
+ac26ca36 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 8ff36586 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp852|T{
+64bb21d6 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 30272dae 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp866|T{
+356d74c6 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; d7ca5d5a 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp20866|T{
+286b5480 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; e0ee1fc5 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp21866|T{
+10c2b1c2 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; ab7613c5 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28591|T{
+1a287450 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 32c50a14 5.5.3, 5.5.9, 5.5.11, 5.5.46; ce76d701 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp10000|T{
+e45ec9db 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; b491fcd9 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp10029|T{
+7f402719 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; e77cb436 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp20127|T{
+d1037684 5.0.37; 970ba15c 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; a6bf0301 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28592|T{
+3f2fa39b 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 59734ee6 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28597|T{
+77f4d471 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 3b6e6cc6 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28598|T{
+8ea86f0a 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 341fb1e0 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28599|T{
+082fc6b6 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 1da871fc 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+cp28603|T{
+ab34625e 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 447ed26a 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+ascii|T{
+d1037684 5.0.37; 970ba15c 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; a6bf0301 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+big5|T{
+61fb77a3 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 767f7c22 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+dec_mcs|T{
+b8f7618d 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 5a03a088 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+euc_jp|T{
+d632e276 5.0.37, 5.0.51a; b83fe0e6 5.0.67; a5e69b29 5.1.30, 5.1.38, 5.1.55, 5.5.0; cffae126 5.5.3, 5.5.9, 5.5.11, 5.6.2, 5.7.1, 5.7.4; 13d7f557 5.5.46, 5.6.27, 5.7.8, 8.0.1
+T}
+euc_kr|T{
+c22bb45b 5.0.37, 5.0.51a; c6dae6a5 5.0.67, 5.1.30; a4ad0d15 5.1.38, 5.1.55, 5.5.0; 921c5434 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+gb18030|5dec2371 5.7.4, 5.7.8, 8.0.1
+gb2312|T{
+0f7967c7 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 8d266bb0 5.5.3, 5.5.9, 5.5.11, 5.6.2, 5.7.1, 5.7.4; 3694bd40 5.5.46, 5.6.27, 5.7.8, 8.0.1
+T}
+gbk|T{
+93c25279 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; be39116f 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+hp_roman8|T{
+d7ced595 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 5133277d 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_1|T{
+1a287450 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 32c50a14 5.5.3, 5.5.9, 5.5.11, 5.5.46; ce76d701 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_13|T{
+ab34625e 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 447ed26a 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_2|T{
+3f2fa39b 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 59734ee6 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_7|T{
+77f4d471 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 3b6e6cc6 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_8|T{
+8ea86f0a 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 341fb1e0 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+iso8859_9|T{
+082fc6b6 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 1da871fc 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+koi8r|T{
+286b5480 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; e0ee1fc5 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+koi8u|T{
+10c2b1c2 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; ab7613c5 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+latin1|T{
+1a287450 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 32c50a14 5.5.3, 5.5.9, 5.5.11, 5.5.46; ce76d701 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+mac_centeuro|T{
+7f402719 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; e77cb436 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+mac_roman|T{
+e45ec9db 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; b491fcd9 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+shift_jis|T{
+001b78a0 5.0.37, 5.0.51a, 5.0.67, 5.1.30, 5.1.38, 5.1.55, 5.5.0; 995ada4b 5.5.3, 5.5.9, 5.5.11, 5.5.46, 5.6.2, 5.6.27, 5.7.1, 5.7.4, 5.7.8, 8.0.1
+T}
+.TE
+.ad
+.S P
+.TB "mysql Tables"
+.P
+The oracle tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp932|T{
+8583c19d 10.1.0.5; b3089078 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp949|T{
+e1eed638 10.1.0.5; f743b4c1 10.2.0.5, 11.1.0.7; 94492034 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp950|T{
+340980a2 10.1.0.5; f0bb1f3b 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp1250|032aa3d1, every edition
+cp1251|270a2984, every edition
+cp1252|45ab24ef, every edition
+cp1253|100e1c9e, every edition
+cp1254|761dcd82, every edition
+cp1255|bcb97934, every edition
+cp1256|28392d2e, every edition
+cp1257|63166543, every edition
+cp1258|82b73407, every edition
+cp437|T{
+3b3cfaf1 10.1.0.5, 10.2.0.5; 826dc99a 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp850|f006bb88, every edition
+cp852|T{
+6e5f9066 10.1.0.5, 10.2.0.5; 913c01d2 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp858|T{
+b93ce8cb 10.1.0.5; 6da4edbf 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp866|T{
+f95ed26f 10.1.0.5, 10.2.0.5; 9a7021cf 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp20866|e8aab2ff, every edition
+cp21866|c4f8bb02, every edition
+cp28591|1e764be1, every edition
+cp37|T{
+c2ee25d7 10.1.0.5; 0f7e864b 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1; 336d8e8a 23.26.2
+T}
+cp1047|T{
+7beccaee 10.1.0.5; a95f1003 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1; d818b94a 23.26.2
+T}
+cp500|T{
+6e67ed39 10.1.0.5; cdb9030d 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1; 2776ea3e 23.26.2
+T}
+cp20127|c3bdd5a5, every edition
+cp28592|T{
+f44348dc 10.1.0.5, 10.2.0.5; 191db75b 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28593|T{
+f5b16c90 10.1.0.5, 10.2.0.5; b9e12925 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28594|T{
+8c68dc19 10.1.0.5, 10.2.0.5; db675e64 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28595|T{
+11864e77 10.1.0.5, 10.2.0.5; 29ef3ea8 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28596|T{
+f8848fb9 10.1.0.5, 10.2.0.5; b1d63431 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28597|T{
+b71a941f 10.1.0.5, 10.2.0.5; ac8d8c72 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28598|T{
+6f414969 10.1.0.5, 10.2.0.5; 35f93a01 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28599|T{
+6b0c8ec6 10.1.0.5, 10.2.0.5; 60c2554b 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+cp28603|447ed26a, every edition
+cp28605|T{
+0e81884c 10.1.0.5, 10.2.0.5; e8e7e12d 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+ascii|c3bdd5a5, every edition
+big5|T{
+911fcd09 10.1.0.5; 63a47497 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+euc_jp|T{
+718b66cf 10.1.0.5; 736cf771 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+euc_kr|T{
+ec22de8d 10.1.0.5; 70c9db24 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+euctw|T{
+0d74bd76 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+gb18030|T{
+68401b76 10.1.0.5, 10.2.0.5, 11.1.0.7, 11.2.0.4; 5a5fe6c8 12.2.0.1; 5a37c4b3 23.26.2
+T}
+gb2312|T{
+065b8b6c 10.1.0.5; b5ce89cd 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+gbk|T{
+1da02cb3 10.1.0.5; 59cf655f 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_1|1e764be1, every edition
+iso8859_10|T{
+6b75319f 10.1.0.5, 10.2.0.5; 7dad3fa9 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_13|447ed26a, every edition
+iso8859_14|a4f2fb64, every edition
+iso8859_15|T{
+0e81884c 10.1.0.5, 10.2.0.5; e8e7e12d 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_2|T{
+f44348dc 10.1.0.5, 10.2.0.5; 191db75b 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_3|T{
+f5b16c90 10.1.0.5, 10.2.0.5; b9e12925 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_4|T{
+8c68dc19 10.1.0.5, 10.2.0.5; db675e64 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_5|T{
+11864e77 10.1.0.5, 10.2.0.5; 29ef3ea8 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_6|T{
+f8848fb9 10.1.0.5, 10.2.0.5; b1d63431 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_7|T{
+b71a941f 10.1.0.5, 10.2.0.5; ac8d8c72 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_8|T{
+6f414969 10.1.0.5, 10.2.0.5; 35f93a01 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+iso8859_9|T{
+6b0c8ec6 10.1.0.5, 10.2.0.5; 60c2554b 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+koi8r|e8aab2ff, every edition
+koi8u|c4f8bb02, every edition
+latin1|1e764be1, every edition
+shift_jis|T{
+4d185712 10.1.0.5; a03ac77d 10.2.0.5, 11.1.0.7, 11.2.0.4, 12.2.0.1, 23.26.2
+T}
+.TE
+.ad
+.S P
+.TB "oracle Tables"
+.P
+The php tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp932|T{
+47cff8ef 5.2.0, 5.2.1; 6ba786f9 5.2.9, 5.2.12, 5.3.0, 5.3.2; 88940dae 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 58583ca6 8.1.0, 8.1.6, 8.1.8; aafc569c 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp936|T{
+337934b6 5.2.0, 5.2.1; df554e1f 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3; 3012867d 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; b4ad9b31 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp949|T{
+099c5271 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 1bab3867 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1; 14bd63a5 8.3.0, 8.4.1
+T}
+cp950|T{
+17a69699 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3; 0fb46a2f 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.3.0, 7.4.0; 057ce2f2 7.2.27, 7.3.14, 7.4.2; 8baac11a 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp1251|T{
+887c8e80 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.2.0; adc50698 7.1.16, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 171b381f 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp1252|T{
+32dfb41e 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.2.0; f376799c 7.1.16, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 1b1bdeae 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.2.0; ce76d701 8.1.15, 8.2.1, 8.3.0, 8.4.1
+T}
+cp1254|T{
+2d9eba4e 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 64e448fe 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp850|T{
+8ff36586 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2, 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp866|dfcf2c83, every edition
+cp20866|e0ee1fc5, every edition
+cp21866|T{
+c4f8bb02 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2, 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp28591|64bf3538, every edition
+cp10001|T{
+87386d1c 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; a6bece31 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15; ebe71435 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp20127|T{
+4e717c5f 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; a6bf0301 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+cp28592|59734ee6, every edition
+cp28593|f86e3f97, every edition
+cp28594|fbeb7591, every edition
+cp28595|29ef3ea8, every edition
+cp28596|3e1f099a, every edition
+cp28597|0c73da12, every edition
+cp28598|66b075bc, every edition
+cp28599|1da871fc, every edition
+cp28603|447ed26a, every edition
+cp28605|931628de, every edition
+ascii|T{
+4e717c5f 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; a6bf0301 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+big5|T{
+17a69699 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3; b52d3eae 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 00e4afff 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1; 88f6fa52 8.3.0, 8.4.1
+T}
+euc_jis_2004|T{
+97991cb5 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+euc_jp|T{
+91e93fb0 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; d11999d1 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+euc_kr|T{
+add463bf 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; b1ac8596 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+euctw|T{
+bb52609f 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+gb18030|T{
+b1341f41 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.6.0; 7aaa0a24 5.5.24, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 8a780f6e 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+gb2312|T{
+328bf0b5 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3; 3c89facc 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 430a6cfb 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+gbk|T{
+337934b6 5.2.0, 5.2.1; df554e1f 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3; 3012867d 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; b4ad9b31 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+iso8859_1|64bf3538, every edition
+iso8859_10|e5896bfb, every edition
+iso8859_13|447ed26a, every edition
+iso8859_14|a4f2fb64, every edition
+iso8859_15|931628de, every edition
+iso8859_16|T{
+83e2264b 5.2.0, 5.2.1, 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27; 6e6f3b7a 7.3.0, 7.3.14, 7.4.0, 7.4.2, 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+iso8859_2|59734ee6, every edition
+iso8859_3|f86e3f97, every edition
+iso8859_4|fbeb7591, every edition
+iso8859_5|29ef3ea8, every edition
+iso8859_6|3e1f099a, every edition
+iso8859_7|0c73da12, every edition
+iso8859_8|66b075bc, every edition
+iso8859_9|1da871fc, every edition
+koi8r|e0ee1fc5, every edition
+koi8u|T{
+c4f8bb02 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2, 8.1.0, 8.1.6, 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+latin1|64bf3538, every edition
+shift_jis|T{
+079efc36 5.2.0, 5.2.1; 0afa37b6 5.2.9, 5.2.12, 5.3.0, 5.3.2, 5.3.3, 5.4.0, 5.4.20, 5.4.22, 5.5.0, 5.5.2, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 472ec69e 8.1.0, 8.1.6; 1ff75fae 8.1.8, 8.1.11, 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+shift_jis_2004|T{
+9c9fc588 5.4.0, 5.4.20, 5.5.0, 5.5.2; afb6e727 5.4.22, 5.5.6, 5.5.24, 5.6.0, 5.6.8, 7.1.16, 7.2.0, 7.2.4, 7.2.27, 7.3.0, 7.3.14, 7.4.0, 7.4.2; 3ae1c3ec 8.1.0, 8.1.6, 8.1.8, 8.1.11; 8fa0571b 8.1.12, 8.1.15, 8.2.0, 8.2.1, 8.3.0, 8.4.1
+T}
+.TE
+.ad
+.S P
+.TB "php Tables"
+.P
+The postgresql tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|517bd598, every edition
+cp932|54481024, every edition
+cp936|f7655f8b, every edition
+cp949|T{
+675b5361 8.3.0; dc9a9811 8.4.0, 9.5.0, 19.0
+T}
+cp950|T{
+d65476e0 8.3.0; 3946bc02 8.4.0, 9.5.0, 19.0
+T}
+cp1250|c059faae, every edition
+cp1251|a15604c8, every edition
+cp1252|0a12b7f3, every edition
+cp1253|2976a085, every edition
+cp1254|d15ad7f8, every edition
+cp1255|bf92b404, every edition
+cp1256|f9898da1, every edition
+cp1257|8238262e, every edition
+cp1258|616829d7, every edition
+cp1361|T{
+b6fdd5fe 8.3.0; 6fdc29e7 8.4.0, 9.5.0, 19.0
+T}
+cp866|09739d0b, every edition
+cp20866|fc454981, every edition
+cp21866|b31e99e7 8.4.0, 9.5.0, 19.0
+cp28591|083a4538, every edition
+cp28592|7c2131ae, every edition
+cp28593|43cce708, every edition
+cp28594|95c01cea, every edition
+cp28595|e2ba9cab, every edition
+cp28596|9118f9a4, every edition
+cp28597|638d6331, every edition
+cp28598|4192a54a, every edition
+cp28599|55d9fd6a, every edition
+cp28603|150671bf, every edition
+cp28605|e23f98ee, every edition
+big5|T{
+d65476e0 8.3.0; 3946bc02 8.4.0, 9.5.0, 19.0
+T}
+euc_jis_2004|084a61ea, every edition
+euc_jp|4f7ce0b3, every edition
+euc_kr|T{
+a366b06c 8.3.0; a0ca7d4a 8.4.0, 9.5.0, 19.0
+T}
+euctw|5881e5d1, every edition
+gb18030|T{
+7056d6a6 8.3.0, 8.4.0; 16ac885f 9.5.0; aee46be2 19.0
+T}
+gb2312|fc8fd5d4, every edition
+gbk|f7655f8b, every edition
+iso8859_1|083a4538, every edition
+iso8859_10|6d663551, every edition
+iso8859_13|150671bf, every edition
+iso8859_14|65ab0d96, every edition
+iso8859_15|e23f98ee, every edition
+iso8859_16|827c3acf, every edition
+iso8859_2|7c2131ae, every edition
+iso8859_3|43cce708, every edition
+iso8859_4|95c01cea, every edition
+iso8859_5|e2ba9cab, every edition
+iso8859_6|9118f9a4, every edition
+iso8859_7|638d6331, every edition
+iso8859_8|4192a54a, every edition
+iso8859_9|55d9fd6a, every edition
+koi8r|fc454981, every edition
+koi8u|b31e99e7 8.4.0, 9.5.0, 19.0
+latin1|083a4538, every edition
+shift_jis|54481024, every edition
+shift_jis_2004|f34241f8, every edition
+.TE
+.ad
+.S P
+.TB "postgresql Tables"
+.P
+The python tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|5da7e918, every edition
+cp932|cdbc6772, every edition
+cp936|db6edc74, every edition
+cp949|b1cf3e81, every edition
+cp950|54acca37, every edition
+cp1250|43aa742e, every edition
+cp1251|b3cada83, every edition
+cp1252|f12578bd, every edition
+cp1253|8e579889, every edition
+cp1254|47802e74, every edition
+cp1255|e4bfc8da, every edition
+cp1256|73c0e82e, every edition
+cp1257|829e7cab, every edition
+cp1258|a9f86aec, every edition
+cp1361|cae2ba5e, every edition
+cp437|73541eec, every edition
+cp737|7eb6f830, every edition
+cp775|ff2fb7c6, every edition
+cp850|8eaf27dd, every edition
+cp852|1cff30ce, every edition
+cp855|0e7782ca, every edition
+cp857|3c1e61a5, every edition
+cp858|16b896a8, every edition
+cp860|83a6aa01, every edition
+cp861|6bf23aed, every edition
+cp862|26e1844d, every edition
+cp863|fd7ecdc0, every edition
+cp864|47024837, every edition
+cp865|8553f418, every edition
+cp866|2372d0ab, every edition
+cp869|dd3967c8, every edition
+cp20866|6a53f932, every edition
+cp21866|a2f2aab9, every edition
+cp28591|6d2a4547, every edition
+cp37|91b2bdcf, every edition
+cp1140|7c0f1862, every edition
+cp10000|04257453, every edition
+cp500|8eefeb99, every edition
+cp720|2dc401cd, every edition
+cp875|aa5cfec8, every edition
+cp1026|62bb7124, every edition
+cp10004|b247411a, every edition
+cp10006|648a76e8, every edition
+cp10007|6a41a623, every edition
+cp10010|8e5c1a3c, every edition
+cp10029|3b6ff59e, every edition
+cp10079|7ecf38f3, every edition
+cp10081|e9a97cac, every edition
+cp10082|d5cff6af, every edition
+cp20127|2ba4cb80, every edition
+cp28592|a789d807, every edition
+cp28593|f1734d08, every edition
+cp28594|64a8dff8, every edition
+cp28595|1c6cce69, every edition
+cp28596|afeb7e75, every edition
+cp28597|ba8c1345, every edition
+cp28598|05e887b3, every edition
+cp28599|bd1240bf, every edition
+cp28603|bddb1d00, every edition
+cp28605|8ab56e63, every edition
+ascii|2ba4cb80, every edition
+big5|191a7f39, every edition
+euc_jis_2004|52d6a83f, every edition
+euc_jp|3a37e190, every edition
+euc_kr|597d5c8f, every edition
+gb18030|b7506f15, every edition
+gb2312|050b0c0c, every edition
+gbk|db6edc74, every edition
+hp_roman8|3b94b9d6, every edition
+iso8859_1|hx, every edition
+iso8859_10|hx, every edition
+iso8859_11|0d4da938, every edition
+iso8859_13|hx, every edition
+iso8859_14|hx, every edition
+iso8859_15|hx, every edition
+iso8859_16|hx, every edition
+iso8859_2|hx, every edition
+iso8859_3|f1734d08, every edition
+iso8859_4|hx, every edition
+iso8859_5|hx, every edition
+iso8859_6|afeb7e75, every edition
+iso8859_7|ba8c1345, every edition
+iso8859_8|05e887b3, every edition
+iso8859_9|hx, every edition
+koi8r|hx, every edition
+koi8u|hx, every edition
+kz1048|02748f10 3.6.9, 3.8.10
+latin1|hx, every edition
+mac_arabic|b247411a, every edition
+mac_centeuro|hx, every edition
+mac_croatian|hx, every edition
+mac_cyrillic|hx, every edition
+mac_greek|hx, every edition
+mac_icelandic|hx, every edition
+mac_roman|hx, every edition
+mac_romanian|hx, every edition
+mac_turkish|hx, every edition
+shift_jis|fe42ded6, every edition
+shift_jis_2004|9933cf0a, every edition
+.TE
+.ad
+.S P
+.TB "python Tables"
+.P
+The solaris tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|6b441282, every edition
+cp932|cd6670a1, every edition
+cp949|7f1c8308, every edition
+cp1250|5d31a83c, every edition
+cp1251|ef1000d0, every edition
+cp1252|2b1e14ff, every edition
+cp1253|2a9ef3d3, every edition
+cp1254|a4556fd3, every edition
+cp1255|95e0a263, every edition
+cp1256|9d80f19b, every edition
+cp1257|738feb95, every edition
+cp1258|b5cd8e19, every edition
+cp1361|70e25bde, every edition
+cp437|352fe0a9, every edition
+cp737|6b015be7, every edition
+cp775|3b218b7f, every edition
+cp850|50d5e669, every edition
+cp852|d5f66fd7, every edition
+cp855|7e6c403c, every edition
+cp857|c99d2a52, every edition
+cp860|83f5847b, every edition
+cp861|341117fa, every edition
+cp862|62c752c9, every edition
+cp863|6e13a81e, every edition
+cp864|e08c4fbc, every edition
+cp865|faaef873, every edition
+cp866|bdfde053, every edition
+cp869|b91a856e, every edition
+cp20866|ca02e241, every edition
+cp21866|56b46ea9, every edition
+cp28591|41b5dcc7, every edition
+cp1140|e44b6e9a, every edition
+cp1148|fb86b0c9, every edition
+cp500|f79d3bdc, every edition
+cp875|54f05080, every edition
+cp1026|4ebc9ef5, every edition
+cp1141|08de51fb, every edition
+cp1142|444589da, every edition
+cp1143|e6f6bb7a, every edition
+cp1144|487436c6, every edition
+cp1145|b19d9e2e, every edition
+cp1146|e1d22a86, every edition
+cp1147|fc41cb4e, every edition
+cp1149|e803923e, every edition
+cp20127|647ffd73, every edition
+cp28592|49b691b8, every edition
+cp28593|c7ce1f5b, every edition
+cp28594|d19eef1c, every edition
+cp28595|561458c9, every edition
+cp28596|0ac04022, every edition
+cp28597|25419fdf, every edition
+cp28598|eac462df, every edition
+cp28599|07957150, every edition
+cp28603|5e7a243b, every edition
+cp28605|17019551, every edition
+ascii|647ffd73, every edition
+big5|a28a4874, every edition
+euc_jis_2004|324456ba, every edition
+euc_jp|2547788c, every edition
+euc_kr|1f80aaf0, every edition
+euctw|ca1d2ac8, every edition
+gb18030|f80f0853, every edition
+gb2312|bcb5b1bb, every edition
+gbk|f80f0853, every edition
+iso8859_1|41b5dcc7, every edition
+iso8859_10|d37eb2e4, every edition
+iso8859_11|eb34a68c, every edition
+iso8859_13|5e7a243b, every edition
+iso8859_14|103d537c, every edition
+iso8859_15|17019551, every edition
+iso8859_16|23a44909, every edition
+iso8859_2|49b691b8, every edition
+iso8859_3|c7ce1f5b, every edition
+iso8859_4|d19eef1c, every edition
+iso8859_5|561458c9, every edition
+iso8859_6|0ac04022, every edition
+iso8859_7|25419fdf, every edition
+iso8859_8|eac462df, every edition
+iso8859_9|07957150, every edition
+koi8r|ca02e241, every edition
+koi8u|56b46ea9, every edition
+kz1048|3133f04b, every edition
+latin1|41b5dcc7, every edition
+shift_jis|ebd7c7e1, every edition
+.TE
+.ad
+.S P
+.TB "solaris Tables"
+.P
+The whatwg tables, by family: each distinct table, by the first 8 hexadecimal
+digits of its fingerprint
+.RB ( hx :
+hx's own table), with the editions that have it.
+A family missing from an edition was not measured there, or is one hx
+cannot hold (listed by hx-support/editions/ptcmp.py).
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Family|Tables and editions
+_
+.TH
+cp874|189bff4f, every edition
+cp932|9339508b, every edition
+cp936|edb31017, every edition
+cp949|f5c33f4e, every edition
+cp1250|d8956afa, every edition
+cp1251|e75b131c, every edition
+cp1252|34df02ca, every edition
+cp1253|37ca2508, every edition
+cp1254|71dd9e24, every edition
+cp1255|f52968b7, every edition
+cp1256|f443b465, every edition
+cp1257|527ab921, every edition
+cp1258|82a90b82, every edition
+cp866|2cba80f4, every edition
+cp20866|bb78f909, every edition
+cp21866|50aead19, every edition
+cp28591|34df02ca, every edition
+cp10000|eba9eb1b, every edition
+cp10007|6973f571, every edition
+cp28592|9746e7b0, every edition
+cp28593|a220f762, every edition
+cp28594|3d42a372, every edition
+cp28595|3d37d1c1, every edition
+cp28596|ec0b5d0b, every edition
+cp28597|b4719ed2, every edition
+cp28598|71110b2a, every edition
+cp28603|9b54cb34, every edition
+cp28605|7b4a5f4f, every edition
+ascii|34df02ca, every edition
+big5|f27ac615, every edition
+big5_web|hx, every edition
+euc_jp|fcda597b, every edition
+euc_jp_web|hx, every edition
+euc_kr|f5c33f4e, every edition
+euc_kr_web|hx, every edition
+gb18030|f2eab6ed, every edition
+gb18030_web|f2eab6ed, every edition
+gb2312|edb31017, every edition
+gbk|edb31017, every edition
+gbk_web|edb31017, every edition
+iso8859_1|34df02ca, every edition
+iso8859_10|hx, every edition
+iso8859_13|hx, every edition
+iso8859_14|hx, every edition
+iso8859_15|hx, every edition
+iso8859_16|hx, every edition
+iso8859_2|hx, every edition
+iso8859_3|hx, every edition
+iso8859_4|hx, every edition
+iso8859_5|hx, every edition
+iso8859_6|hx, every edition
+iso8859_7|hx, every edition
+iso8859_8|hx, every edition
+koi8r|hx, every edition
+koi8u|50aead19, every edition
+latin1|34df02ca, every edition
+mac_cyrillic|hx, every edition
+mac_roman|hx, every edition
+shift_jis|9339508b, every edition
+shift_jis_web|hx, every edition
+.TE
+.ad
+.S P
+.TB "whatwg Tables"
+.H 2 "Measured Differences Between Editions"
+.P
+Every difference between an edition's dump and the 10 edition's, from
+hx-support/edition_diffs.py, counted by edition, kind and page, with the
+first two as examples (input: base value \(-> edition value; a value is
+UTF-16 units or bytes in hex, \- a refused call).
+Every mapped character, decoded and strictly encoded, is the same on every
+page from Windows 98 to Windows 11; Windows' history is in best fit, in error
+handling, and in Windows 95's cp1252, which predates the euro.
+.S 8
+.na
+.TS H
+box, tab(|);
+lB lB lB lB lB
+lf(CW) l n lw(1.8i) lw(2.2i).
+Edition|Kind|Rows|By page|Examples
+_
+.TH
+windows/95|strict encode|3|cp437 1, cp850 1, cp1252 1|T{
+cp437 *: measured \(-> - (no WC_NO_BEST_FIT_CHARS); cp850 *: measured \(-> - (no WC_NO_BEST_FIT_CHARS)
+T}
+windows/95|best-fit encode|346|T{
+cp437 104, cp850 104, cp1252 138
+T}|T{
+cp437 U+2007: ff \(-> 3f; cp437 U+2008: 20 \(-> 3f
+T}
+windows/95|decode|3|cp1252 3|T{
+cp1252 80: 20AC \(-> 0080; cp1252 8e: 017D \(-> 008E
+T}
+windows/95|null decode|3|cp1252 3|T{
+cp1252 80: 20AC \(-> 0080; cp1252 8e: 017D \(-> 008E
+T}
+windows/98|best-fit encode|986|T{
+cp437 11, cp737 33, cp775 103, cp850 11, cp852 10, cp855 25, cp857 103, cp866 25, cp1250 103, cp1251 118, cp1252 104, cp1253 118, cp1254 103, cp1257 119
+T}|T{
+cp437 U+2007: ff \(-> 3f; cp437 U+2008: 20 \(-> 3f
+T}
+windows/xp|best-fit encode|349|T{
+cp437 11, cp737 33, cp775 10, cp850 11, cp852 10, cp855 25, cp857 10, cp866 25, cp874 27, cp932 2, cp1250 10, cp1251 25, cp1252 11, cp1253 25, cp1254 10, cp1255 26, cp1256 26, cp1257 26, cp1258 26
+T}|T{
+cp437 U+2007: ff \(-> 3f; cp437 U+2008: 20 \(-> 3f
+T}
+windows/xp|decode|906|T{
+cp932 120, cp936 252, cp949 252, cp950 252, cp20261 30
+T}|T{
+cp932 81: 30FB \(-> 0000; cp932 82: 30FB \(-> 0000
+T}
+windows/7|best-fit encode|394|T{
+cp437 11, cp720 34, cp737 33, cp775 10, cp850 11, cp852 10, cp855 25, cp857 10, cp862 11, cp866 25, cp874 27, cp932 2, cp1250 10, cp1251 25, cp1252 11, cp1253 25, cp1254 10, cp1255 26, cp1256 26, cp1257 26, cp1258 26
+T}|T{
+cp437 U+2007: ff \(-> 3f; cp437 U+2008: 20 \(-> 3f
+T}
+.TE
+.ad
+.S P
+.TB "Measured Differences"
+.H 2 "charsets() Patterns"
+.P
+.B charsets()
+also takes a pattern of the qualified form, with
+.B *
+for the family, the producer or the edition, and lists one name per
+distinct table, written
+.IB family @ producer / edition
+for the first edition that has it, Windows' editions first and then the
+order above, so a table Windows shares with a producer carries Windows' name.
+A loop over a pattern or a group emits each distinct value once per input:
+editions agree on most characters, so a password without a disputed
+character gives one candidate, not one per edition, and an emitted label is
+the first edition's;
+.B "hx \-L"
+writes each value once after the labels of every table that wrote it.
+A pattern that matches nothing is a compile error.
+.P
+A loop over a pattern or a group runs only over the tables that can do
+every conversion of its variable with the tokens given.
+A producer edition's table with no measured best fit (Java, Python, musl,
+WHATWG, PostgreSQL, Solaris) is left out of a loop that asks for
+.BR \(dqbestfit\(dq ,
+and the Windows 95 table of a loop that asks for a strict encode.
+hx writes one note on stderr, the number of tables left out and the first
+reason, and
+.B "hx \-b"
+names each.
+A loop that leaves out no table compiles to the program it always did; one
+with no table left is a compile error.
+A list of names, or a single name, is never filtered: a table named there
+that cannot do the conversion is a compile error.
+.na
+.TS H
+box, tab(|);
+lB lB
+lf(CW) lw(4.6i).
+Pattern|Lists
+_
+.TH
+cp932@*|T{
+every table of cp932: one per distinct table over every producer and edition
+T}
+cp932@windows|T{
+every Windows table of cp932 (unlike a convert() name, a list)
+T}
+*@windows|T{
+every family Windows has, every distinct table
+T}
+*@windows/xp|T{
+every family the XP edition has
+T}
+*@std|T{
+hx's readings of the published standards
+T}
+*@*|every table hx has
+producers|the same as *@producers
+cp932@producers|T{
+the tables of the producers that convert the most passwords: windows/10, windows/xp, libiconv, glibc, java, python, whatwg
+T}
+cp1252#e43b9fa6|T{
+the one table of that fingerprint (8 to 64 hex digits), named family#<16 digits>
+T}
+.TE
+.ad
+.TB "charsets() Patterns"
