@@ -11,8 +11,8 @@
 .ds HF 3 3 2 2 2 2 2
 .ds HP 16 14 12 12 12 12 12
 .nr Ej 1
-.\" updated hx.8 04/12/2026: e1066-e1070 added; racf_kdfaes_phrase builtin; e929 de-outliered
-.PH "'hx Language'$Revision: 1.52 $'Specification'"
+.\" updated hx.8 23/12/2026: convert() token ncr
+.PH "'hx Language'$Revision: 1.53 $'Specification'"
 .PF "'Introduction' \\\\nP'Waffle'"
 .H 1 "Introduction"
 .P
@@ -2550,7 +2550,7 @@ _
 ulength(x)|1|Number of characters (returns integer)
 uord(x)|1|T{
 Scalar value of the first character (returns integer); empty or ill-formed \fIx\fP is null.
-\f(CW"&#" . uord(c) . ";"\fP writes a numeric character reference.
+\f(CW"&#" . uord(c) . ";"\fP writes a numeric character reference; the \f(CWncr\fP token of \fBconvert()\fP (Section 4.3.1) writes one for each character the target lacks.
 T}
 ucut(x)|1|Identity
 ucut(x, start)|2|Characters from \fIstart\fP to the end
@@ -3821,6 +3821,16 @@ The page's charset at
 .BR @whatwg :
 the browser, which follows the WHATWG Encoding Standard, encodes the form
 before the server sees it.
+A character the charset lacks is sent as a reference: give
+.BR \(dqncr\(dq .
+T}
+T{
+vBulletin's login script, \f(CWmd5hash()\fP
+T}|T{
+.BR cp28591 ,
+with
+.BR \(dqncr\(dq ,
+whatever the page's charset (Section 4.5.3).
 T}
 T{
 A Windows program that is not Unicode
@@ -4055,7 +4065,9 @@ only as correct as the
 .I from
 that is named.
 A character the target cannot write is lost: it becomes a default
-character, a best fit or a null result.
+character, a best fit or a null result, unless
+.B \(dqncr\(dq
+(Section 4.3.1) writes it as a numeric character reference.
 Input that is ill-formed in its charset is handled by policy, not
 repaired.
 Know the form of the input before writing the conversion: which
@@ -4204,12 +4216,16 @@ unmappable|T{
 default
 .br
 fail
+.br
+ncr
 T}|T{
 any target that can meet an unmappable character
 T}|T{
 \f(CWdefault\fP: the target's default character. \f(CW?\fP, 0x3F, for the published single-byte tables, the multi-byte charsets, \f(CWgsm0338\fP, \f(CWt61\fP and every \f(CWcp\fINNN\fR except the EBCDIC pages, where it is EBCDIC \f(CW?\fP, 0x6F; in \f(CWiso2022jp\fP the \f(CW?\fP is written in ASCII. U+FFFD for the Unicode targets (\f(CWutf8\fP, \f(CWutf16*\fP, \f(CWutf32*\fP, \f(CWcesu8\fP, \f(CWutf7\fP) and \f(CWlowbyte16\fP (where it becomes the byte 0xFD).
 .br
 \f(CWfail\fP: the whole result is null (Section 4.3.4).
+.br
+\f(CWncr\fP: a numeric character reference, \f(CW&#\fP\fIN\fP\f(CW;\fP with \fIN\fP in decimal, written in the target's own bytes. \fIN\fP is what the target encodes: the UTF-16 unit in a \f(CWcp\fINNN\fR target, a \f(CW@windows\fP edition's included, and the code point in any other, so U+1F600 is \f(CW&#55357;&#56832;\fP in \f(CWcp28591\fP and \f(CW&#128512;\fP in \f(CWlatin1\fP and \f(CWcp1252@whatwg\fP. It needs a target that lacks characters: the Unicode targets and \f(CWlowbyte16\fP refuse it. An edition of a producer other than Windows takes it where a \f(CW@whatwg\fP or \f(CW@python\fP edition has the same table; those producers write references (an HTML form, \f(CWerrors="xmlcharrefreplace"\fP). An ill-formed unit kept under \f(CWkeep\fP is no character and still gets the default character.
 T}
 _
 hex case|uc|\f(CWhex\fP target|Uppercase hex digits.
@@ -4351,6 +4367,11 @@ ff|convert(pass, "utf8", "utf32be")|0000fffd
 .TE
 .ad
 .TB "Policy Tokens Applied"
+.P
+.B convert(pass,\ \(dqutf8\(dq,\ \(dqcp28591\(dq,\ \(dqncr\(dq)
+writes U+20AC as
+.B &#8364;
+(2623383336343b) and U+00E9 as its byte, E9.
 .P
 .B convert(pass,\ \(dqutf8\(dq,\ \(dqutf16le\(dq)
 and
@@ -4524,6 +4545,10 @@ convert(pass, "utf8", "cp1252", "strict", "bestfit")
 .br
 convert(): 'strict' and 'bestfit' are both encode tokens
 .sp 0.3v
+convert(pass, "utf8", "cp1252", "fail", "ncr")
+.br
+convert(): 'fail' and 'ncr' are both unmappable tokens
+.sp 0.3v
 convert(pass, "utf8", "utf8", "upper_win", "upper")
 .br
 convert(): 'upper_win' and 'upper' are both premap tokens
@@ -4539,6 +4564,10 @@ convert(): token 'fail' does not apply to latin1 \-> utf8
 convert(pass, "utf8", "koi8r", "bestfit")
 .br
 convert(): token 'bestfit' does not apply to utf8 \-> koi8r
+.sp 0.3v
+convert(pass, "utf8", "utf16le", "ncr")
+.br
+convert(): token 'ncr' does not apply to utf8 \-> utf16le
 .sp 0.3v
 convert(pass, "utf8", "cp1252", "upper_oem", "bestfit")
 .br
@@ -4578,6 +4607,14 @@ convert(): 'cp1252@windows': the windows editions differ on cp1252; name one, as
 T}
 _
 T{
+\f(CWncr\fP on a producer that writes no references
+T}|T{
+convert(pass, "utf8", "cp1252@glibc/2.35", "ncr")
+.br
+convert(): 'cp1252@glibc/2.35' is a producer's measured table, and that producer writes no references ("ncr"); @whatwg and @python do
+T}
+_
+T{
 A version in no edition's range
 T}|T{
 convert(pass, "cp1252@windows/6.0", "utf8")
@@ -4596,9 +4633,9 @@ _
 T{
 A producer not yet measured
 T}|T{
-convert(pass, "cp932@php", "utf8")
+convert(pass, "cp932@ibm", "utf8")
 .br
-convert(): 'cp932@php': hx has no measured php tables yet
+convert(): 'cp932@ibm': hx has no measured ibm tables yet
 T}
 _
 T{
@@ -5179,7 +5216,7 @@ A character above U+FFFF is two surrogate units, neither of which
 any code page maps, so it encodes as two default characters.
 Every
 .BI cp NNN
-target does the same.
+target does the same, unless it names the table of a producer other than Windows.
 .BR latin1 ,
 .BR koi8r ,
 .B koi8u
@@ -5203,6 +5240,26 @@ f09f9880|convert(pass, "utf8", "shift_jis")|3f
 .TE
 .ad
 .TB "U+1F600 Encoded"
+.P
+The unit is also what
+.B \(dqncr\(dq
+numbers (Section 4.3.1): U+1F600 is
+.B &#55357;&#56832;
+in
+.B cp28591
+and
+.B &#128512;
+in
+.BR latin1 .
+JavaScript's
+.B charCodeAt()
+works on the same units, so a script that writes its own references,
+as vBulletin's does, needs the
+.BI cp NNN
+form; a browser submitting a form writes one reference per code point,
+as
+.B @whatwg
+does.
 .H 3 "The Windows Case Tables"
 .P
 .B ulower_win()
@@ -7023,6 +7080,44 @@ This computes
 .ft CW
 md5("oworld")\fR.
 .ft R
+.H 2 "vBulletin with a Non-ASCII Password"
+.DS
+.ft CW
+$ hashpipe -X 'hex(convert(pass, "utf8", "cp28591", "ncr"))' \e
+    -p '\[u00E9]\[u20AC]'
+e92623383336343b
+$ hashpipe -X 'md5(md5(convert(pass, "utf8", "cp28591", "ncr")) . salt)' \e
+    -p '\[u00E9]\[u20AC]' -s a0Z
+0a807ac1624eadc095fad0d6f17c1bee
+.ft R
+.DE
+.P
+vBulletin's login page hashes the password in the browser:
+.B md5hash()
+writes each UTF-16 unit above 255 as
+.BI &# N ;
+and hashes the result one byte per character.
+So \[u00E9] is its byte, E9, and \[u20AC] is the seven characters
+.BR &#8364; .
+.B cp28591
+with
+.B \(dqncr\(dq
+is that conversion for every UTF-16 unit, whatever charset the page is in.
+The rest is
+.B MD5SALT
+(e31), which hashes the bytes it is given and so matches such a password
+only when the word list already holds the converted form.
+.P
+The script first strips spaces from both ends of the password, which the
+expression does not.
+The second hidden field,
+.BR vb_login_md5password_utf ,
+is the MD5 of the low byte of each unit,
+.BR "md5(convert(pass, \(dqutf8\(dq, \(dqlowbyte16\(dq))" .
+.P
+vBulletin 3 has this script, and the login page of vBulletin 5.2.2 calls it.
+The login page of vBulletin 5.6 sends the password itself, and the server
+hashes it.
 .H 1 "Debugging"
 .PF "'Debugging' \\\\nP'Waffle'"
 .P

@@ -4170,6 +4170,7 @@ strict|encode|4.3.1, 4.5.1
 bestfit|encode|4.3.1, 4.5.1
 default|unmappable|4.3.1, 4.5.6
 fail|unmappable|4.3.1, 4.5.6
+ncr|unmappable|4.3.1, 4.5.3
 uc|hex case|4.3.1
 nopad|padding|4.3.1
 lenient|decode|4.3.1, 4.4.1
@@ -4801,8 +4802,11 @@ the
 .B ?
 of FreeBSD's Citrus and of Solaris), that substitute is the table's default character,
 as Windows' is; a character the producer refuses or writes only as that
-substitute is unmappable, written as that default character or null under
-.BR fail ;
+substitute is unmappable, written as that default character, as null under
+.BR fail ,
+or, in a table that a whatwg or python edition has, as a numeric character
+reference under
+.BR ncr ;
 where the producer has no such substitute it refuses, and the result is
 null: hx writes no substitute the producer did not, and a
 .B charsets()
